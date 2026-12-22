@@ -63,7 +63,7 @@ label{display:block;font-size:13px;font-weight:550;color:#394449}
 .box:focus-within,.stepper:focus-within{border-color:#398b81;box-shadow:0 0 0 3px #45897921}
 .box:has(:invalid),.stepper:has(:invalid){border-color:var(--loss);background:#fff4f1}
 .cuts{grid-column:1/-1;margin-top:15px;padding-top:12px;border-top:1px solid var(--hair)}
-.cuts [hidden],#impact[hidden]{display:none}
+.cuts [hidden],#impact[hidden],[data-normal-only][hidden]{display:none}
 .cut-title,.estimate-info,.cut-result div,#impact{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .cut-title button,.estimate-info button{font-size:12px;font-weight:550;color:var(--muted);padding:5px 0;gap:3px}
 .cut-title .ic{width:14px;height:14px}
@@ -71,6 +71,8 @@ label{display:block;font-size:13px;font-weight:550;color:#394449}
 .event-row{display:grid;grid-template-columns:1fr 53%;align-items:center;gap:6px;margin-top:9px}
 .event-label{color:#394449;font-size:13px;font-weight:550}
 .event-row small{display:block;font-size:11px;margin-top:1px}
+.origin-note{margin-top:5px;font-size:11px;line-height:1.5;color:var(--muted);text-wrap:balance}
+.origin-note span{margin-inline:.24em}
 .event-row .counter{height:37px}
 .event-row .counter button{width:32px;flex:none}
 .event-row .counter span{flex:1;min-width:0;padding-right:7px;font-size:12px;gap:4px}
@@ -113,6 +115,9 @@ details[open]>summary .ic{transform:rotate(180deg)}
 .advanced{padding-top:0}
 .advanced label:first-child{margin-top:0}
 .advanced label{margin-top:12px}
+.cut-rates{padding-bottom:14px;border-bottom:1px solid var(--hair)}
+.cut-rates .pair{margin-top:8px}
+.cut-rates label,.cut-rates[hidden]+label{margin-top:0}
 .advanced input{font-size:16px}
 select{display:block;width:100%;height:38px;padding:4px 8px;border:1px solid #cdd5d2;border-radius:6px;background:white;margin-top:6px}
 .advanced p{font-size:12px;color:var(--muted);margin-top:9px}
@@ -138,7 +143,8 @@ select{display:block;width:100%;height:38px;padding:4px 8px;border:1px solid #cd
 .track div{position:absolute;height:100%}
 #zone{background:#cf5245;right:0}
 #done{background:#344847;left:0}
-#slider{position:absolute;margin:0;left:0;top:0;width:100%;height:27px;appearance:none;-webkit-appearance:none;pointer-events:none;opacity:1;background:none;z-index:2}
+#slider{position:absolute;margin:0;left:0;top:-5px;width:100%;height:37px;appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:pan-y;background:none;z-index:2}
+#slider:focus-visible{outline:2px solid #509ce4;outline-offset:-4px;border-radius:9px}
 #slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;background:#fff;border:4px solid #2c403e;border-radius:50%;box-shadow:0 1px 4px #23373538}
 #slider::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;background:white;border:4px solid #2c403e;border-radius:50%;box-shadow:0 1px 4px #23373538}
 .marks{position:absolute;top:24px;left:var(--r);right:var(--r);display:flex;justify-content:space-between;font-size:12px;font-weight:500;color:var(--muted);line-height:17px}
@@ -519,7 +525,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <label>BT天井<span class="box"><input id="cap" type="number" min="1" max="1200" step="1" value="1200" inputmode="numeric" required><span>G</span></span></label>
       <label>基準の破幻ライン<span class="box"><input id="line" type="number" min="0" max="1200" step="1" value="1100" inputmode="numeric" required><span>G</span></span></label>
     </div>
-    <section class="cuts" aria-labelledby="cutTitle">
+    <section class="cuts" data-normal-only aria-labelledby="cutTitle">
       <div class="cut-title">
         <h3 id="cutTitle">開始前の破幻ライン短縮</h3>
         <button id="clearCuts" aria-label="追加短縮の入力だけをクリア"><svg class="ic"><use href="#undo"/></svg>クリア</button>
@@ -532,32 +538,34 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
         </div>
       </div>
       <div class="event-row">
-        <label for="cz">開眼CZスルー<small>1回 −50G</small></label>
+        <label for="cz">開眼CZスルー<small id="czUnit">1回 −50G</small></label>
         <div class="stepper counter">
           <button data-field="cz" data-inc="-1" aria-label="開眼CZスルーを1回減らす"><svg class="ic"><use href="#minus"/></svg></button>
-          <span><input id="cz" aria-label="開眼CZスルー回数" type="number" min="0" max="999" step="1" inputmode="numeric" value="0" required>回</span>
+          <span><input id="cz" aria-label="開眼CZスルー回数" aria-describedby="czUnit czNote" type="number" min="0" max="999" step="1" inputmode="numeric" value="0" required>回</span>
           <button data-field="cz" data-inc="1" aria-label="開眼CZスルーを1回増やす"><svg class="ic"><use href="#plus"/></svg></button>
         </div>
       </div>
+      <p class="origin-note" id="czNote">※前回の破幻チャレンジ突入<span>or</span>有利区間頭を起点とする</p>
       <div class="event-row chance-options">
-        <div class="event-label">チャンス目<small>1回 −20G</small></div>
+        <div class="event-label">チャンス目<small id="chUnit">1回 −20G</small></div>
         <div class="method-tabs" role="group" aria-label="チャンス目の入力方法">
           <button data-method="count" aria-pressed="true">実回数</button>
           <button data-method="estimate" aria-pressed="false">G数から推定</button>
         </div>
       </div>
+      <p class="origin-note" id="chNote">※前回の破幻チャレンジ突入<span>or</span>有利区間頭を起点とする</p>
       <div class="event-row" id="countRow">
         <label for="ch">成立回数</label>
         <div class="stepper counter">
           <button data-field="ch" data-inc="-1" aria-label="チャンス目を1回減らす"><svg class="ic"><use href="#minus"/></svg></button>
-          <span><input id="ch" aria-label="チャンス目成立回数" type="number" min="0" max="999" step="1" inputmode="numeric" value="0" required>回</span>
+          <span><input id="ch" aria-label="チャンス目成立回数" aria-describedby="chUnit chNote" type="number" min="0" max="999" step="1" inputmode="numeric" value="0" required>回</span>
           <button data-field="ch" data-inc="1" aria-label="チャンス目を1回増やす"><svg class="ic"><use href="#plus"/></svg></button>
         </div>
       </div>
       <div id="estimateRow" hidden>
         <div class="event-row">
           <label for="normalG">通常消化G<small>成立確率 1/256</small></label>
-          <div class="box"><input id="normalG" aria-label="通常消化G" type="number" min="0" max="999999" step="1" inputmode="numeric" value="0" required disabled><span>G</span></div>
+          <div class="box"><input id="normalG" aria-label="通常消化G" aria-describedby="chUnit chNote" type="number" min="0" max="999999" step="1" inputmode="numeric" value="0" required disabled><span>G</span></div>
         </div>
         <div class="estimate-info"><button id="copyBT" title="今のBT間を通常消化Gにコピー">現在のBT間を使う</button><output id="estimateText" for="normalG"></output></div>
       </div>
@@ -592,8 +600,15 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
     </div>
   </details>
   <details id="more">
-    <summary>詳細設定<small>コイン持ち・純増など</small><svg class="ic"><use href="#down"/></svg></summary>
+    <summary>詳細設定<small id="moreSummary">短縮G数・純増など</small><svg class="ic"><use href="#down"/></svg></summary>
     <div class="control-set advanced">
+      <section class="cut-rates" data-normal-only aria-labelledby="rateTitle">
+        <h3 id="rateTitle">破幻ライン短縮<span>1回あたり</span></h3>
+        <div class="pair">
+          <label>開眼CZスルー<span class="box"><input id="czPer" aria-label="開眼CZスルー1回の短縮G数" type="number" min="0" max="1200" step="1" inputmode="numeric" value="50" required><span>G</span></span></label>
+          <label>チャンス目<span class="box"><input id="chPer" aria-label="チャンス目1回の短縮G数" type="number" min="0" max="1200" step="1" inputmode="numeric" value="20" required><span>G</span></span></label>
+        </div>
+      </section>
       <label class="inline">コイン持ち<span class="box"><input id="base" type="number" min="1" max="999" step="any" inputmode="decimal" value="30.6" required><span>G / 50枚</span></span></label>
       <label class="inline">BT平均純増<span class="box"><input id="gain" type="number" min="0.1" max="50" step="any" inputmode="decimal" value="3.5" required><span>枚 / G</span></span></label>
       <label class="inline">消化速度<span class="box"><input id="speed" type="number" min="1" max="9999" step="1" inputmode="numeric" value="800" required><span>G / 時</span></span></label>
@@ -618,7 +633,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
     </div>
     <div class="scale">
       <div class="track"><div id="zone"></div><div id="done"></div></div>
-      <input type="range" id="slider" min="0" max="1200" value="0" step="1" disabled aria-hidden="true">
+      <input type="range" id="slider" min="0" max="1200" value="0" step="1" aria-label="現在のBT間を調整">
       <div class="marks"><span>0G</span><b id="marker"></b><span id="end"></span></div>
     </div>
     <div class="metrics" aria-live="polite" aria-atomic="true">
@@ -632,7 +647,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <div><span>ライン前 <b id="beforeRate"></b></span><span>＋</span><span>天井到達 <b id="ceilingRate"></b></span></div>
     </div>
     <div class="cost-strip">
-      <span class="fixed-label">道中短縮なし</span>
+      <span class="fixed-label" data-normal-only>道中短縮なし</span>
       <div class="cost-data"><span>初当りまで <b id="waitG"></b></span><span>平均投資 <b id="avgCost"></b></span><span>平均差枚 <b id="net"></b></span></div>
       <button id="compareBtn" aria-haspopup="dialog">参考表と比較<svg class="ic"><use href="#down"/></svg></button>
     </div>
@@ -690,11 +705,14 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
   <header><h2 id="guide-title">計算方法とデータ</h2><button aria-label="閉じる" id="closeGuide"><svg class="ic"><use href="#close"/></svg></button></header>
   <div class="guidebody">
     <h3>打ち始める時点の破幻ライン</h3>
-    <p>「設定変更後以外」の初期値はBT天井1,200G、基準ライン1,100Gです。「天井後」をオンにすると基準から300Gを引き、800Gになります。「設定変更後」はBT天井800G、基準ライン700Gで、天井後の短縮は適用しません。</p>
-    <p>開眼CZスルー1回につき50G、チャンス目1回につき20Gをさらに引きます。天井後にCZスルー2回、チャンス目3回なら、1,100 − 300 − 100 − 60 で破幻ラインは640Gです。下限は0Gで、BT天井は変わりません。</p>
-    <p>「G数から推定」では通常消化G ÷ 256 を推定成立回数とし、20倍した短縮G数を四捨五入します。実回数との合算はしません。「現在のBT間を使う」は押した時点のG数をコピーします。</p>
+    <p>「設定変更後」はBT天井800G、基準ライン700Gが初期値です。破幻ラインの短縮は適用しません。</p>
+    <div data-normal-only>
+    <p>「設定変更後以外」の初期値はBT天井1,200G、基準ライン1,100Gです。「天井後」をオンにすると基準から300Gを引きます。</p>
+    <p>前回の破幻チャレンジ突入または有利区間の開始を起点に、開眼CZスルーとチャンス目の回数を数えます。「詳細設定」で1回あたりの短縮G数を変更できます。初期値は開眼CZスルー50G、チャンス目20Gです。破幻ラインの下限は0Gで、BT天井は変わりません。</p>
+    <p>「G数から推定」では通常消化G ÷ 256 にチャンス目1回あたりの短縮G数を掛けてから、四捨五入します。実回数との合算はしません。「現在のBT間を使う」は押した時点のG数をコピーします。</p>
     <h3>初当りまでラインを固定</h3>
     <p>すべての行で、開始前に入力した短縮だけを適用します。打ち始めた後のCZスルーやチャンス目による追加短縮は見込みません。「開始前の短縮による差」は天井後と入力済みの短縮をすべて外した場合との期待値差です。</p>
+    </div>
     <h3>どの当選を数えるか</h3>
     <p>「現在のBT間」はすでに消化したG数です。次の1Gから初当りまでを試算します。破幻ライン以上、BT天井未満での当選にだけ破幻TY（初期値1,000枚）を適用します。ラインより前の当選と天井当選は、どちらも通常TY（初期値440枚）です。</p>
     <p>通常TYの割合はライン前当選率と天井到達率の合計です。ライン到達後に打ち始めた場合は、天井到達率がそのまま通常TYの割合になります。平均TYは通常TYと破幻TYをそれぞれの割合で加重平均した値です。</p>
@@ -729,6 +747,7 @@ const MODES = {
 };
 const DEFAULTS = {baseTY:440, highTY:1000, lend:50, exchange:50, held:460, base:30.6, gain:3.5, speed:800, fee:0};
 const SHORTENING = {cz:0, ch:0, normalG:0, method:'count', afterCeiling:false};
+const CUT_RATES = {czPer:50, chPer:20};
 // 比較専用。添付の参考表と開始Gが一致する行だけを使用する。
 const REFERENCE=[
   [1,332,-1332],[50,333,-1582],[100,324,-1158],[150,317,-872],[200,309,-566],
@@ -736,11 +755,11 @@ const REFERENCE=[
 ];
 
 // 打ち始める時点で判明している短縮だけを適用。全行で同じラインを使う。
-function shorten(baseLine, {cz, ch, normalG, method, afterCeiling}){
+function shorten(baseLine, {cz, ch, normalG, method, afterCeiling, czPer=CUT_RATES.czPer, chPer=CUT_RATES.chPer}){
   const chanceCount=method==='estimate'?normalG/256:ch;
   const ceilingCut=afterCeiling?300:0;
-  const czCut=cz*50;
-  const chanceCut=Math.round(chanceCount*20);
+  const czCut=cz*czPer;
+  const chanceCut=Math.round(chanceCount*chPer);
   const totalCut=ceilingCut+czCut+chanceCut;
   const line=Math.max(0,baseLine-totalCut);
   return {baseLine, chanceCount, ceilingCut, czCut, chanceCut, totalCut, appliedCut:baseLine-line, line};
@@ -818,15 +837,17 @@ const zoneText=p=>p.line<p.cap?integer(p.line)+'〜'+integer(p.cap-1)+'G':'な�
 const signed=x=>(Math.round(x)>0?'+':'')+integer(x);
 const color=x=>x>0?'pos':x<0?'neg':'';
 const unit=(x,u)=>x+'<small>'+u+'</small>';
-const configKeys=['cap','line','cz','ch','normalG',...Object.keys(DEFAULTS)];
+const basicKeys=['cap','line',...Object.keys(DEFAULTS)];
+const configKeys=[...basicKeys,'cz','ch','normalG',...Object.keys(CUT_RATES)];
 const inputNames={cap:'BT天井',line:'基準の破幻ライン',cz:'開眼CZスルー回数',ch:'チャンス目成立回数',normalG:'通常消化G',baseTY:'通常区間のTY',highTY:'破幻区間のTY',lend:'貸出',exchange:'交換',held:'持ちメダル',base:'コイン持ち',gain:'BT平均純増',speed:'消化速度',fee:'再プレイ手数料'};
 const mq=window.matchMedia('(max-width:960px)');
+inputNames.czPer='開眼CZスルー1回の短縮G数';
+inputNames.chPer='チャンス目1回の短縮G数';
 let mode='normal', step=50, current=0, params, rows=[], selected=null, extraRow=null;
 let afterCeiling=false, view='value';
 let settings={}, method='count';
 function setCeiling(active){
   afterCeiling=mode==='normal' && active;
-  $('ceilingRow').hidden=mode!=='normal';
   selectAll('[data-ceiling]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ceiling==='on')===afterCeiling)));
 }
 function chooseMethod(name){
@@ -846,6 +867,7 @@ function restoreHistory(data){
 function init(){
   settings={};
   for(const [name,m] of Object.entries(MODES)) settings[name]={cap:m.cap,line:m.line,...SHORTENING};
+  Object.assign(settings.normal,CUT_RATES);
   for(const [key,value] of Object.entries(DEFAULTS)) $(key).value=value;
   step=50;
   view='value';
@@ -859,6 +881,12 @@ function setMode(name){
   const saved=settings[name];
   $('cap').value=saved.cap;
   $('line').value=saved.line;
+  selectAll('[data-normal-only]').forEach(el=>el.hidden=mode!=='normal');
+  $('moreSummary').textContent=mode==='normal'?'短縮G数・純増など':'コイン持ち・純増など';
+  for(const key of Object.keys(CUT_RATES)){
+    $(key).disabled=mode!=='normal';
+    $(key).value=settings.normal[key];
+  }
   restoreHistory(saved);
   selectAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   $('stateTag').textContent=MODES[mode].label;
@@ -869,9 +897,11 @@ function setMode(name){
   refresh();
 }
 function readInputs(){
-  const p={method,afterCeiling};
+  // 設定変更後は短縮関連の入力を一切参照しない。
+  const normal=mode==='normal';
+  const p=normal?{method,afterCeiling}:{...SHORTENING,czPer:0,chPer:0};
   $('line').max=$('cap').validity.valid?$('cap').value:MODES[mode].cap;
-  for(const key of configKeys){
+  for(const key of normal?configKeys:basicKeys){
     const el=$(key);
     if(el.disabled){p[key]=settings[mode][key];continue}
     if(!el.validity.valid){
@@ -887,6 +917,10 @@ function readInputs(){
 }
 function showShortening(p){
   const estimated=p.method==='estimate';
+  for(const key of ['cz','ch']){
+    const amount=p[key+'Per'];
+    $(key+'Unit').textContent='1回 '+(amount?'−':'')+integer(amount)+'G';
+  }
   $('effectiveLabel').textContent=estimated?'推定破幻ライン':'破幻ライン';
   $('effective').textContent=integer(p.line)+'G';
   $('cutText').textContent=p.appliedCut?'−'+integer(p.appliedCut)+'G':'追加短縮なし';
@@ -922,7 +956,7 @@ function refresh(){
   $('csv').disabled=!p;
   if(!p)return;
   params=p;
-  settings[mode]={cap:p.cap,line:p.baseLine,cz:p.cz,ch:p.ch,normalG:p.normalG,method:p.method,afterCeiling:p.afterCeiling};
+  settings[mode]={cap:p.cap,line:p.baseLine,cz:p.cz,ch:p.ch,normalG:p.normalG,method:p.method,afterCeiling:p.afterCeiling,czPer:p.czPer,chPer:p.chPer};
   current=Math.min(current,p.cap);
   markRates();
   showShortening(p);
@@ -1005,6 +1039,7 @@ function setGame(value,scroll=false,typing=false){
   current=Math.min(params.cap,Math.max(0,Math.round(value)));
   if(!typing)$('game').value=current;
   $('slider').value=current;
+  $('slider').setAttribute('aria-valuetext',integer(current)+'G');
   $('prev').disabled=current===0;
   $('next').disabled=current===params.cap;
   $('toLine').innerHTML=current>=params.line?'到達':unit(integer(params.line-current),'G');
@@ -1050,11 +1085,13 @@ function example(){
   const breakdown=[
     [MODES[mode].label+'・'+integer(current)+'Gから','破幻区間 '+zoneText(params)],
     ['基準の破幻ライン',integer(params.baseLine)+'G'],
-    ['天井後の短縮',params.ceilingCut?'−300G':'なし'],
-    ['開眼CZスルー',integer(params.cz)+'回（−'+integer(params.czCut)+'G）'],
-    ['チャンス目'+(params.method==='estimate'?'（推定）':''),Number(params.chanceCount.toFixed(3)).toLocaleString('ja-JP')+'回（−'+integer(params.chanceCut)+'G）'],
-    ['適用後の破幻ライン',integer(params.line)+'G'],
-    ['道中の追加短縮','なし'],
+    ...(mode==='normal'?[
+      ['天井後の短縮',params.ceilingCut?'−300G':'なし'],
+      ['開眼CZスルー',integer(params.cz)+'回 × '+integer(params.czPer)+'G（−'+integer(params.czCut)+'G）'],
+      ['チャンス目'+(params.method==='estimate'?'（推定）':''),Number(params.chanceCount.toFixed(3)).toLocaleString('ja-JP')+'回 × '+integer(params.chPer)+'G（−'+integer(params.chanceCut)+'G）'],
+      ['適用後の破幻ライン',integer(params.line)+'G'],
+      ['道中の追加短縮','なし']
+    ]:[]),
     ['ライン前当選率',percent(r.beforeP)],
     ['天井到達率',percent(r.ceilingP)],
     ['通常TY（'+fmt.format(params.baseTY)+'枚）',percent(r.baseP)],
@@ -1101,6 +1138,7 @@ function download(){
   const csv=[['状態','BT間(G)','平均残り(G)','期待値(円)','出率(%)','消化時間(分)','時給(円)','サンプル数(推定含む)','破幻区間当選率(%)','平均TY(枚)','平均投資(枚)','平均差枚(枚)','BT天井(G)','破幻ライン(G)','通常TY(枚)','破幻TY(枚)','貸出(枚/千円)','交換(枚/千円)','持ちメダル(枚)','コイン持ち(G/50枚)','純増(枚/G)','速度(G/時)','再プレイ手数料(%)','天井当選TY(枚)']];
   csv[0].push('基準破幻ライン(G)','開眼CZスルー(回)','CZ短縮(G)','チャンス目入力方法','通常消化G','チャンス目成立回数(推定含む)','チャンス目短縮(G)','追加短縮の適用量(G)');
   csv[0].push('天井後','天井後短縮(G)','道中の追加短縮','ライン前当選率(%)','天井到達率(%)','通常TY割合(天井含む)(%)');
+  csv[0].push('開眼CZスルー1回の短縮(G)','チャンス目1回の短縮(G)');
   const data=rows.slice();
   if(extraRow)data.push(forecast(mode,p,current));
   data.sort((a,b)=>a.g-b.g).forEach(r=>csv.push([
@@ -1108,7 +1146,8 @@ function download(){
     Math.round(r.hourly),r.n,(100*r.highP).toFixed(3),r.ty.toFixed(2),r.invested.toFixed(2),r.diff.toFixed(2),
     p.cap,p.line,p.baseTY,p.highTY,p.lend,p.exchange,p.held,p.base,p.gain,p.speed,p.fee,p.baseTY,
     p.baseLine,p.cz,p.czCut,p.method==='estimate'?'通常消化Gから推定':'実回数',p.method==='estimate'?p.normalG:'',p.chanceCount,p.chanceCut,p.appliedCut,
-    p.afterCeiling?'オン':'オフ',p.ceilingCut,'なし',(100*r.beforeP).toFixed(3),(100*r.ceilingP).toFixed(3),(100*r.baseP).toFixed(3)
+    p.afterCeiling?'オン':'オフ',p.ceilingCut,'なし',(100*r.beforeP).toFixed(3),(100*r.ceilingP).toFixed(3),(100*r.baseP).toFixed(3),
+    mode==='normal'?p.czPer:'',mode==='normal'?p.chPer:''
   ]));
   const url=URL.createObjectURL(new Blob(['\uFEFF'+csv.map(c=>c.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));
   const link=document.createElement('a');
@@ -1162,6 +1201,7 @@ selectAll('input[type=number]').forEach(el=>{
   el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()});
   el.addEventListener('wheel',()=>{if(document.activeElement===el)el.blur()},{passive:true});
 });
+$('slider').addEventListener('input',e=>setGame(e.target.valueAsNumber,true));
 $('game').addEventListener('input',e=>{
   if(e.target.validity.valid)setGame(e.target.valueAsNumber,true,true);
 });
