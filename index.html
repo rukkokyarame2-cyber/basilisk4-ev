@@ -225,34 +225,8 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
 .calculation{border-radius:6px;background:#f0f6f4;padding:12px 15px;margin-top:15px;font-size:13px}
 .calculation div{display:flex;justify-content:space-between;gap:12px}
 
-.cost-strip,.cost-data{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:12px}
-.cost-strip{margin-top:16px;padding-top:12px;border-top:1px solid #e6eae7}
-.fixed-label{background:#eff3f2;color:#425b56;padding:4px 8px;border-radius:5px;font-weight:550}
-.cost-data{flex:auto;justify-content:space-evenly;white-space:nowrap}
+.cost-data{display:flex;gap:10px;justify-content:space-evenly;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;white-space:nowrap;margin-top:16px;padding-top:12px;border-top:1px solid #e6eae7}
 .cost-data b{color:var(--ink);font-size:13px;margin-left:3px}
-#compareBtn{color:var(--green);border:1px solid #bcd4cd;padding:7px 9px;gap:2px}
-#compareBtn[hidden]{display:none}
-#compareBtn:hover,#closeCompare:hover{background:#eef6f3}
-#compareBtn svg{transform:rotate(-90deg);width:14px;height:14px}
-#compare{width:min(96%,720px);max-height:94dvh}
-#compare header{z-index:4}
-#closeCompare{height:32px;width:32px}
-#closeCompare svg{height:22px;width:22px}
-.compare-body{padding:16px 20px 20px;font-size:13px;line-height:1.65}
-#compareContext{font-weight:700;color:var(--green);font-size:14px}
-.compare-intro{margin-block:5px 13px}
-.compare-table{overflow:auto;border-radius:6px;border:1px solid #dce5e0}
-.compare-table tr>*{padding:1px 10px;position:static;text-align:right;height:29px;font-size:13px}
-.compare-table th button{font-size:inherit}
-.compare-table thead th{font-size:12px}
-.compare-table thead tr:first-child th{text-align:center}
-.compare-table thead tr:first-child th+th,.compare-table tbody td:nth-child(even),.compare-table thead tr+tr th:nth-child(odd){border-left:1px solid #d6e5db}
-.compare-table thead th:last-child{background:#266257;color:white}
-.compare-table tbody td:last-child{font-weight:700}
-.compare-table tbody td.pos{color:var(--blue)}
-.compare-table tbody td.neg{color:var(--loss)}
-#compareDetail{padding:10px 13px;border-radius:6px;background:#eff6f3;margin:12px 0;font-size:13px}
-.comparison-note{font-size:12px;color:#576362;margin-top:6px}
 
 @media(max-width:1120px){
   :root{--gap:14px}
@@ -419,29 +393,16 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
 }
 
 @media(max-width:1120px){
-  .cost-strip,.cost-data{gap:6px;font-size:11px}
+  .cost-data{gap:6px;font-size:11px}
   .cost-data b{font-size:12px;margin-left:0}
 }
 @media(max-width:640px){
-  .cost-strip{margin-top:10px;padding-top:9px;gap:9px}
-  .cost-data{order:3;flex-basis:100%;justify-content:space-between}
+  .cost-data{margin-top:10px;padding-top:9px;justify-content:space-between}
   .cost-data span{display:grid;gap:2px}
   .cost-data span:nth-child(2){text-align:center}
   .cost-data span:last-child{text-align:right}
   .cost-data b{font-size:13px}
-  .compare-body{padding:12px;font-size:12px}
-  #compare header{padding:10px 12px}
-  .compare-table tr>*{padding:1px 4px;font-size:12px;height:28px}
-  .compare-table thead th{font-size:11px}
-  #compareDetail{padding:9px;font-size:12px}
 }
-@media(max-width:420px){
-  .compare-table tr>*{padding:1px 2px;font-size:10.5px}
-  .compare-table thead th{font-size:10px}
-  .compare-body{padding:10px 8px}
-  .comparison-note{font-size:11px}
-}
-@media print{#compareBtn{display:none}}
 </style>
 </head>
 <body>
@@ -538,7 +499,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
         </div>
       </div>
       <div class="event-row">
-        <label for="cz">開眼CZスルー<small id="czUnit">1回 −50G</small></label>
+        <label for="cz">開眼CZスルー<small id="czUnit">1回 −30G</small></label>
         <div class="stepper counter">
           <button data-field="cz" data-inc="-1" aria-label="開眼CZスルーを1回減らす"><svg class="ic"><use href="#minus"/></svg></button>
           <span><input id="cz" aria-label="開眼CZスルー回数" aria-describedby="czUnit czNote" type="number" min="0" max="999" step="1" inputmode="numeric" value="0" required>回</span>
@@ -547,7 +508,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       </div>
       <p class="origin-note" id="czNote">※前回の破幻チャレンジ突入<span>or</span>有利区間頭を起点とする</p>
       <div class="event-row chance-options">
-        <div class="event-label">チャンス目<small id="chUnit">1回 −20G</small></div>
+        <div class="event-label">チャンス目<small id="chUnit">1回 −10G</small></div>
         <div class="method-tabs" role="group" aria-label="チャンス目の入力方法">
           <button data-method="count" aria-pressed="true">実回数</button>
           <button data-method="estimate" aria-pressed="false">G数から推定</button>
@@ -605,8 +566,8 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <section class="cut-rates" data-normal-only aria-labelledby="rateTitle">
         <h3 id="rateTitle">破幻ライン短縮<span>1回あたり</span></h3>
         <div class="pair">
-          <label>開眼CZスルー<span class="box"><input id="czPer" aria-label="開眼CZスルー1回の短縮G数" type="number" min="0" max="1200" step="1" inputmode="numeric" value="50" required><span>G</span></span></label>
-          <label>チャンス目<span class="box"><input id="chPer" aria-label="チャンス目1回の短縮G数" type="number" min="0" max="1200" step="1" inputmode="numeric" value="20" required><span>G</span></span></label>
+          <label>開眼CZスルー<span class="box"><input id="czPer" aria-label="開眼CZスルー1回の短縮G数" type="number" min="0" max="1200" step="1" inputmode="numeric" value="30" required><span>G</span></span></label>
+          <label>チャンス目<span class="box"><input id="chPer" aria-label="チャンス目1回の短縮G数" type="number" min="0" max="1200" step="1" inputmode="numeric" value="10" required><span>G</span></span></label>
         </div>
       </section>
       <label class="inline">コイン持ち<span class="box"><input id="base" type="number" min="1" max="999" step="any" inputmode="decimal" value="30.6" required><span>G / 50枚</span></span></label>
@@ -646,11 +607,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <span><i class="dot"></i>通常TY（<span id="normalTY"></span>）<b id="normalRate"></b></span>
       <div><span>ライン前 <b id="beforeRate"></b></span><span>＋</span><span>天井到達 <b id="ceilingRate"></b></span></div>
     </div>
-    <div class="cost-strip">
-      <span class="fixed-label" data-normal-only>道中短縮なし</span>
-      <div class="cost-data"><span>初当りまで <b id="waitG"></b></span><span>平均投資 <b id="avgCost"></b></span><span>平均差枚 <b id="net"></b></span></div>
-      <button id="compareBtn" aria-haspopup="dialog">参考表と比較<svg class="ic"><use href="#down"/></svg></button>
-    </div>
+    <div class="cost-data"><span>初当りまで <b id="waitG"></b></span><span>平均投資 <b id="avgCost"></b></span><span>平均差枚 <b id="net"></b></span></div>
     <div id="impact" hidden><span id="cutBreakdown"></span><span>開始前の短縮による差 <strong id="evDelta"></strong></span></div>
   </section>
 
@@ -682,25 +639,6 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
   <p class="note"><svg class="ic"><use href="#info"/></svg><span id="caution"></span></p>
 </div>
 </main>
-<dialog id="compare" aria-labelledby="compareTitle">
-  <header><h2 id="compareTitle">初当りと期待値の比較</h2><button aria-label="比較を閉じる" id="closeCompare"><svg class="ic"><use href="#close"/></svg></button></header>
-  <div class="compare-body">
-    <p id="compareContext"></p>
-    <p class="compare-intro">右端は、平均TYと交換条件をそのままに、初当りまでの平均G数だけを参考表に合わせた試算です。</p>
-    <div class="compare-table">
-      <table aria-label="ツールと参考表の初当り・期待値の比較">
-        <thead>
-          <tr><th rowspan="2" scope="col">BT間</th><th colspan="2" scope="colgroup">ツール</th><th colspan="2" scope="colgroup">参考表</th><th scope="col">試算</th></tr>
-          <tr><th scope="col">初当り</th><th scope="col">期待値</th><th scope="col">初当り</th><th scope="col">期待値</th><th scope="col">初当り統一</th></tr>
-        </thead>
-        <tbody id="compareRows"></tbody>
-      </table>
-    </div>
-    <div id="compareDetail"></div>
-    <p class="comparison-note">参考表は「駆け抜け後以外・短縮なし」の掲載値です。1,100G固定の実測値ではありません。掲載の期待値は50枚貸し・50枚交換、持ちメダル460枚のまま表示します。</p>
-    <p class="comparison-note">比較は、画像で確認できる1〜500Gの行に限ります。試算では各当選までの残りG数に平均の差を加えます。メインの期待値表やCSVの数値は変わりません。</p>
-  </div>
-</dialog>
 <dialog id="guide" aria-labelledby="guide-title">
   <header><h2 id="guide-title">計算方法とデータ</h2><button aria-label="閉じる" id="closeGuide"><svg class="ic"><use href="#close"/></svg></button></header>
   <div class="guidebody">
@@ -708,7 +646,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
     <p>「設定変更後」はBT天井800G、基準ライン700Gが初期値です。破幻ラインの短縮は適用しません。</p>
     <div data-normal-only>
     <p>「設定変更後以外」の初期値はBT天井1,200G、基準ライン1,100Gです。「天井後」をオンにすると基準から300Gを引きます。</p>
-    <p>前回の破幻チャレンジ突入または有利区間の開始を起点に、開眼CZスルーとチャンス目の回数を数えます。「詳細設定」で1回あたりの短縮G数を変更できます。初期値は開眼CZスルー50G、チャンス目20Gです。破幻ラインの下限は0Gで、BT天井は変わりません。</p>
+    <p>前回の破幻チャレンジ突入または有利区間の開始を起点に、開眼CZスルーとチャンス目の回数を数えます。「詳細設定」で1回あたりの短縮G数を変更できます。初期値は開眼CZスルー30G、チャンス目10Gです。破幻ラインの下限は0Gで、BT天井は変わりません。</p>
     <p>「G数から推定」では通常消化G ÷ 256 にチャンス目1回あたりの短縮G数を掛けてから、四捨五入します。実回数との合算はしません。「現在のBT間を使う」は押した時点のG数をコピーします。</p>
     <h3>初当りまでラインを固定</h3>
     <p>すべての行で、開始前に入力した短縮だけを適用します。打ち始めた後のCZスルーやチャンス目による追加短縮は見込みません。「開始前の短縮による差」は天井後と入力済みの短縮をすべて外した場合との期待値差です。</p>
@@ -747,12 +685,7 @@ const MODES = {
 };
 const DEFAULTS = {baseTY:440, highTY:1000, lend:50, exchange:50, held:460, base:30.6, gain:3.5, speed:800, fee:0};
 const SHORTENING = {cz:0, ch:0, normalG:0, method:'count', afterCeiling:false};
-const CUT_RATES = {czPer:50, chPer:20};
-// 比較専用。添付の参考表と開始Gが一致する行だけを使用する。
-const REFERENCE=[
-  [1,332,-1332],[50,333,-1582],[100,324,-1158],[150,317,-872],[200,309,-566],
-  [250,302,-241],[300,296,157],[350,291,489],[400,288,824],[450,279,1370],[500,275,2018]
-];
+const CUT_RATES = {czPer:30, chPer:10};
 
 // 打ち始める時点で判明している短縮だけを適用。全行で同じラインを使う。
 function shorten(baseLine, {cz, ch, normalG, method, afterCeiling, czPer=CUT_RATES.czPer, chPer=CUT_RATES.chPer}){
@@ -786,11 +719,11 @@ function distribution(mode){
 }
 const DISTRIBUTIONS = {morning:distribution('morning'),normal:distribution('normal')};
 
-function forecast(mode, p, g, compareWait=null){
+function forecast(mode, p, g){
   const d=DISTRIBUTIONS[mode];
   const n = d.survival[g];
   // 朝一では参照表の初当り分母と、区間の件数のみから算出した平均の差を揃える。
-  const avgWait=compareWait??(mode==='morning'?interpolate(MORNING_WAIT,g):d.raw[g]);
+  const avgWait=mode==='morning'?interpolate(MORNING_WAIT,g):d.raw[g];
   const extra=avgWait-d.raw[g];
   const burn = 50/p.base;
   let spendCash=0, games=0;
@@ -933,7 +866,6 @@ function showShortening(p){
     p.chanceCut?'チャンス目'+(estimated?'推定':'')+' −'+integer(p.chanceCut)+'G':''
   ].filter(Boolean).join('　');
   $('stateTag').textContent=p.afterCeiling?'設定変更後以外・天井後':MODES[mode].label;
-  $('compareBtn').hidden=mode!=='normal'||p.cap!==1200;
   $('marker').textContent=(estimated?'推定':'')+'破幻ライン '+integer(p.line)+'G';
   $('spanText').textContent=zoneText(p);
   $('widthText').textContent=integer(p.cap-p.line)+'G幅';
@@ -1089,8 +1021,7 @@ function example(){
       ['天井後の短縮',params.ceilingCut?'−300G':'なし'],
       ['開眼CZスルー',integer(params.cz)+'回 × '+integer(params.czPer)+'G（−'+integer(params.czCut)+'G）'],
       ['チャンス目'+(params.method==='estimate'?'（推定）':''),Number(params.chanceCount.toFixed(3)).toLocaleString('ja-JP')+'回 × '+integer(params.chPer)+'G（−'+integer(params.chanceCut)+'G）'],
-      ['適用後の破幻ライン',integer(params.line)+'G'],
-      ['道中の追加短縮','なし']
+      ['適用後の破幻ライン',integer(params.line)+'G']
     ]:[]),
     ['ライン前当選率',percent(r.beforeP)],
     ['天井到達率',percent(r.ceilingP)],
@@ -1104,33 +1035,6 @@ function example(){
     ['期待値',signed(r.value)+'円']
   ];
   $('example').innerHTML=breakdown.map(([key,v])=>'<div><span>'+key+'</span><b>'+v+'</b></div>').join('');
-}
-function compareReference(){
-  if(mode!=='normal'||params.cap!==1200||!$('error').hidden)return;
-  const p=params;
-  $('compareContext').textContent='破幻ライン '+integer(p.line)+'G固定　'+fmt.format(p.lend)+'枚貸し・'+fmt.format(p.exchange)+'枚交換';
-  const items=REFERENCE.map(([g,wait,refValue])=>({
-    g,wait,refValue,base:forecast('normal',p,g),alt:forecast('normal',p,g,wait)
-  }));
-  const money=x=>'<td class="'+color(Math.round(x))+'">'+signed(x)+'円</td>';
-  $('compareRows').innerHTML=items.map(({g,wait,refValue,base,alt})=>
-    '<tr data-start="'+g+'"><th scope="row"><button aria-label="'+g+'Gの内訳">'+g+'G</button></th>'+
-    '<td>1/'+integer(base.games)+'</td>'+money(base.value)+'<td>1/'+wait+'</td>'+money(refValue)+money(alt.value)+'</tr>'
-  ).join('');
-  function showDetail(g){
-    const {base,alt,wait}=items.find(x=>x.g===g);
-    selectAll('#compareRows tr').forEach(tr=>tr.setAttribute('aria-selected',String(Number(tr.dataset.start)===g)));
-    $('compareDetail').innerHTML='<b>'+g+'G開始の内訳　平均TY '+one(base.ty)+'枚</b>'+
-      '<div>初当りまで '+one(base.games)+'G → '+wait+'G　平均投資 '+one(base.invested)+'枚 → '+one(alt.invested)+'枚</div>'+
-      '<div>期待値 '+signed(base.value)+'円 → '+signed(alt.value)+'円（差 '+signed(alt.value-base.value)+'円）</div>';
-  }
-  $('compareRows').onclick=e=>{
-    const tr=e.target.closest('tr[data-start]');
-    if(tr)showDetail(Number(tr.dataset.start));
-  };
-  showDetail(items.some(x=>x.g===current)?current:300);
-  $('compare').showModal();
-  $('compare').scrollTop=0;
 }
 function download(){
   if(!params||!$('error').hidden)return;
@@ -1151,7 +1055,7 @@ function download(){
   ]));
   const url=URL.createObjectURL(new Blob(['\uFEFF'+csv.map(c=>c.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));
   const link=document.createElement('a');
-  link.href=url;link.download='バジリスクⅣ_期待値_'+MODES[mode].label+(p.afterCeiling?'_天井後':'')+'_'+p.line+'-'+p.cap+'G_道中短縮なし_'+step+'G毎.csv';
+  link.href=url;link.download='バジリスクⅣ_期待値_'+MODES[mode].label+(p.afterCeiling?'_天井後':'')+'_'+p.line+'-'+p.cap+'G_'+step+'G毎.csv';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
@@ -1222,8 +1126,6 @@ $('jump').onclick=()=>{
 };
 list.addEventListener('scroll',updateJump,{passive:true});
 $('csv').onclick=download;
-$('compareBtn').onclick=compareReference;
-$('closeCompare').onclick=()=>$('compare').close();
 $('method').onclick=()=>{example();$('guide').showModal();$('guide').scrollTop=0};
 $('closeGuide').onclick=()=>$('guide').close();
 $('guide').onclick=e=>{
