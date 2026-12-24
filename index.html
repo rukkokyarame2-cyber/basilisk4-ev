@@ -63,7 +63,15 @@ label{display:block;font-size:13px;font-weight:550;color:#394449}
 .box input{font:600 17px/1.3 Arial,sans-serif;color:var(--ink);min-height:36px}
 .box:focus-within,.stepper:focus-within{border-color:#398b81;box-shadow:0 0 0 3px #45897921}
 .box:has(:invalid),.stepper:has(:invalid){border-color:var(--loss);background:#fff4f1}
-.cuts{grid-column:1/-1;margin-top:15px;padding-top:12px;border-top:1px solid var(--hair)}
+.cuts,.single{grid-column:1/-1;margin-top:15px;padding-top:12px;border-top:1px solid var(--hair)}
+.single>.event-row{margin-top:0}
+.single #singleNote{text-wrap:wrap;line-height:1.6}
+.single #singleHint{color:var(--green)}
+.single h3{color:var(--ink);letter-spacing:-.02em}
+.single [hidden],#singleResult[hidden]{display:none}
+#singleResult{display:flex;align-items:center;justify-content:space-between;gap:3px 10px;flex-wrap:wrap;margin-top:12px;padding:7px 10px;background:#eaf5f1;color:var(--green);font-size:12px;font-weight:550;border-radius:6px}
+#singleResult b{font-size:13px}
+#singleResult.inactive{color:var(--muted);background:#f3f5f4}
 .cuts [hidden],#impact[hidden],[data-normal-only][hidden]{display:none}
 .cut-title,.estimate-info,.cut-result div,#impact{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .cut-title button,.estimate-info button{font-size:12px;font-weight:550;color:var(--muted);padding:5px 0;gap:3px}
@@ -85,7 +93,7 @@ label{display:block;font-size:13px;font-weight:550;color:#394449}
 .method-tabs button{color:#535f5d;font-size:12px;letter-spacing:-.03em;min-height:29px;border-radius:4px}
 .method-tabs button[aria-pressed=true]{background:#fff;color:#214f47;box-shadow:0 1px 3px #202f3529}
 .ceiling-tabs{grid-template-columns:1fr 1fr}
-.ceiling-tabs [data-ceiling=on][aria-pressed=true]{background:var(--red);color:#fff}
+.ceiling-tabs [data-ceiling=on][aria-pressed=true],.ceiling-tabs [data-single=on][aria-pressed=true]{background:var(--red);color:#fff}
 #ceilingRow:not([hidden])+.event-row{border-top:1px dashed #dae0dd;margin-top:11px;padding-top:10px}
 .estimate-info{margin-top:4px;font-size:12px}
 .estimate-info button{color:var(--green);text-decoration:underline;text-underline-offset:3px}
@@ -246,6 +254,9 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
   .metrics span{font-size:12px}
   .scenery{right:22px;width:53%}
 }
+@media(min-width:961px) and (max-width:1120px){
+  .single h3{font-size:13px}
+}
 @media(max-width:960px){
   :root{--gap:12px}
   .wrap{width:95%;max-width:760px}
@@ -257,7 +268,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
   .config>.control-set>.label{grid-column:1;grid-row:1;font-size:13px}
   .config>.control-set>.modes{grid-column:1;grid-row:2;margin-top:6px}
   .config>.control-set>.pair{grid-column:2;grid-row:1/3;margin-top:0}
-  .cuts{margin-top:12px;padding-top:9px}
+  .cuts,.single{margin-top:12px;padding-top:9px}
   .event-row{grid-template-columns:1fr calc(50% - 9.5px)}
   .ty{padding-top:0}
   .inline .box{width:calc(50% - 5px)}
@@ -290,7 +301,9 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
   .event-row{grid-template-columns:1fr 54%;margin-top:7px}
   .chance-options{margin-top:9px;padding-top:8px}
   .cut-result{margin-top:9px;padding:7px 10px}
-  .cuts{margin-top:10px;padding-top:7px}
+  .cuts,.single{margin-top:10px;padding-top:7px}
+  #singleResult{font-size:11px;margin-top:9px;padding:6px 9px}
+  #singleResult b{font-size:12px}
   .cut-result .zone-description{margin-top:2px}
   #impact{font-size:11px;padding-top:8px;margin-top:10px;gap:2px 8px}
   #impact strong{font-size:13px}
@@ -352,6 +365,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
   .views button{padding-inline:6px}
 }
 @media(max-width:365px){
+  .single h3{font-size:13px;letter-spacing:-.03em}
   .steps button{font-size:10px;min-width:35px;padding:6px 4px}
   #csv .ic{display:none}
   .modes button{font-size:13px;gap:4px}
@@ -719,6 +733,26 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <label>BT天井<span class="box"><input id="cap" type="number" min="1" max="1200" step="1" value="1200" inputmode="numeric" required><span>G</span></span></label>
       <label>基準の破幻ライン<span class="box"><input id="line" type="number" min="0" max="1200" step="1" value="1100" inputmode="numeric" required><span>G</span></span></label>
     </div>
+    <section class="single" id="singleSection" aria-labelledby="singleTitle">
+      <div class="event-row">
+        <h3 id="singleTitle">駆け抜け後0スルー</h3>
+        <div class="method-tabs ceiling-tabs" role="group" aria-labelledby="singleTitle" aria-describedby="singleNote">
+          <button data-single="off" aria-pressed="true">オフ</button>
+          <button data-single="on" aria-pressed="false">オン</button>
+        </div>
+      </div>
+      <p class="origin-note" id="singleNote">駆け抜け後は50％で開眼Eに移行。<br>CZかATに当選で再抽選のため0スルーだけ補正を掛ける。</p>
+      <div id="singleOptions" hidden>
+        <div class="event-row">
+          <div class="event-label">直近のBT後のCZ</div>
+          <div class="method-tabs ceiling-tabs" role="group" aria-label="直近のBT後のCZ">
+            <button data-single-cz="zero" aria-pressed="true">0スルー</button>
+            <button data-single-cz="hit" aria-pressed="false">1回以上</button>
+          </div>
+        </div>
+        <p class="origin-note" id="singleHint" aria-live="polite"></p>
+      </div>
+    </section>
     <section class="cuts" data-normal-only aria-labelledby="cutTitle">
       <div class="cut-title">
         <h3 id="cutTitle">開始前の破幻ライン短縮</h3>
@@ -836,6 +870,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <div><span>破幻区間当選率</span><strong id="chance"></strong></div>
       <div><span>平均TY</span><strong id="avg"></strong></div>
     </div>
+    <div id="singleResult" role="status" hidden><span id="singleStatus"></span><b id="singleDelta"></b></div>
     <div class="normal-split">
       <span><i class="dot"></i>通常TY（<span id="normalTY"></span>）<b id="normalRate"></b></span>
       <div><span>ライン前 <b id="beforeRate"></b></span><span>＋</span><span>天井到達 <b id="ceilingRate"></b></span></div>
@@ -875,6 +910,9 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
 <dialog id="guide" aria-labelledby="guide-title">
   <header><h2 id="guide-title">計算方法とデータ</h2><button aria-label="閉じる" id="closeGuide"><svg class="ic"><use href="#close"/></svg></button></header>
   <div class="guidebody">
+    <h3>駆け抜け後0スルー</h3>
+    <p>前回のBTが単発で終わり、その後まだCZやATに当選していない場合にオンにします。CZに当選したら「1回以上」に切り替えてください。破幻ライン短縮用の累計とは別に判定します。</p>
+    <p>出率の補正分を平均差枚に加え、交換単価で円換算して期待値と時給に反映します。初当り分布、TY、破幻ラインは変わりません。天井当選しか残らない行は補正の対象外です。</p>
     <h3>打ち始める時点の破幻ライン</h3>
     <p>「設定変更後」はBT天井800G、基準ライン700Gが初期値です。破幻ラインの短縮は適用しません。</p>
     <div data-normal-only>
@@ -900,7 +938,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
     <ul>
       <li>通常時の投資枚数は、残りG数 × 50 ÷ コイン持ちで見積もります。</li>
       <li>当選Gごとに持ちメダルを先に使い、不足分を現金で借りると仮定します。持ちメダルと獲得TYは交換単価、現金投資分は貸出単価で円換算します。再プレイ手数料は使用した持ちメダルの交換額に対する上乗せです。</li>
-      <li>期待値は獲得額から投資額と手数料を引いた値の平均です。交換や貸出の最小単位は考慮していません。</li>
+      <li>期待値は獲得額から投資額と手数料を引いた値の平均に、該当する場合は駆け抜け後0スルーの補正額を加えます。交換や貸出の最小単位は考慮していません。</li>
       <li>総G数は平均残りG数 ＋ 平均TY ÷ BT平均純増。出率は（1 ＋ 平均差枚 ÷（総G数 × 3枚））× 100です。貸出・交換条件は出率に影響しません。</li>
       <li>消化時間は総G数 ÷ 消化速度。時給は丸める前の期待値 ÷ 消化時間（時間単位）です。BT終了後の追加投資や閉店による取り切れずは含めません。</li>
     </ul>
@@ -919,6 +957,11 @@ const MODES = {
 const DEFAULTS = {baseTY:440, highTY:1000, lend:50, exchange:50, held:460, base:30.6, gain:3.5, speed:800, fee:0};
 const SHORTENING = {cz:0, ch:0, normalG:0, method:'count', afterCeiling:false};
 const CUT_RATES = {czPer:30, chPer:10};
+const SINGLE_DEFAULTS = {afterSingle:false, czSinceBT:false};
+function singlePoints(mode,p,g){
+  // 短縮用の累計とは起点が異なる。天井当選しか残らない行ではCZの恩恵はない。
+  return p.afterSingle && p.czSinceBT===false && g+1<p.cap ? 3 : 0;
+}
 
 // 打ち始める時点で判明している短縮だけを適用。全行で同じラインを使う。
 function shorten(baseLine, {cz, ch, normalG, method, afterCeiling, czPer=CUT_RATES.czPer, chPer=CUT_RATES.chPer}){
@@ -976,13 +1019,17 @@ function forecast(mode, p, g){
   const baseP=beforeP===0?ceilingP:1-highP;
   const ty=p.baseTY+(p.highTY-p.baseTY)*highP;
   const invested=games*burn, cash=spendCash/n, replay=Math.max(0,invested-cash);
-  const diff=ty-invested;
-  const value=(ty-replay*(1+p.fee/100))*1000/p.exchange-cash*1000/p.lend;
   const totalG=games+ty/p.gain;
+  // 駆け抜け後の補正は出率のポイント差。TYと初当り分布を変えず、同じ総投入枚数で換算。
+  const boostPt=singlePoints(mode,p,g);
+  const boostCoins=3*totalG*boostPt/100;
+  const boostYen=boostCoins*1000/p.exchange;
+  const diff=ty-invested+boostCoins;
+  const value=(ty-replay*(1+p.fee/100))*1000/p.exchange-cash*1000/p.lend+boostYen;
   const minutes=totalG*60/p.speed;
   const payout=100*(1+diff/(3*totalG));
   return {g, n:Math.round(n), games, beforeP, ceilingP, baseP, highP, ty, invested, cash, replay, diff, value,
-    payout, minutes, hourly:value*60/minutes};
+    boostPt, boostCoins, boostYen, payout, minutes, hourly:value*60/minutes};
 }
 
 function calculateRows(mode,p,step){
@@ -1012,6 +1059,22 @@ inputNames.chPer='チャンス目1回の短縮G数';
 let mode='normal', step=50, current=0, params, rows=[], selected=null, extraRow=null;
 let afterCeiling=false, view='value';
 let settings={}, method='count';
+function showSingle(){
+  const {afterSingle,czSinceBT}=settings[mode];
+  selectAll('[data-single]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.single==='on')===afterSingle)));
+  selectAll('[data-single-cz]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.singleCz==='hit')===czSinceBT)));
+  $('singleOptions').hidden=!afterSingle;
+  $('singleHint').textContent=czSinceBT?'CZ当選済みのため、出率補正なし。':
+    mode==='normal'?'短縮用の累計とは別に、CZ当選後は「1回以上」を選択。':'CZ当選後は「1回以上」を選択してください。';
+}
+function showSingleResult(r){
+  $('singleResult').hidden=!params.afterSingle;
+  if(!params.afterSingle)return;
+  $('singleResult').classList.toggle('inactive',!r.boostPt);
+  $('singleStatus').textContent=r.boostPt?'駆け抜け後0スルー':
+    params.czSinceBT?'駆け抜け後・CZ当選済み':'天井当選のみ';
+  $('singleDelta').textContent=r.boostPt?'補正額 '+signed(r.boostYen)+'円':'補正なし';
+}
 function setCeiling(active){
   afterCeiling=mode==='normal' && active;
   selectAll('[data-ceiling]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.ceiling==='on')===afterCeiling)));
@@ -1032,7 +1095,7 @@ function restoreHistory(data){
 }
 function init(){
   settings={};
-  for(const [name,m] of Object.entries(MODES)) settings[name]={cap:m.cap,line:m.line,...SHORTENING};
+  for(const [name,m] of Object.entries(MODES)) settings[name]={cap:m.cap,line:m.line,...SHORTENING,...SINGLE_DEFAULTS};
   Object.assign(settings.normal,CUT_RATES);
   for(const [key,value] of Object.entries(DEFAULTS)) $(key).value=value;
   step=50;
@@ -1079,7 +1142,8 @@ function readInputs(){
     p[key]=el.valueAsNumber;
   }
   $('error').hidden=true;
-  return {...p,...shorten(p.line,p)};
+  const {afterSingle,czSinceBT}=settings[mode];
+  return {...p,...shorten(p.line,p),afterSingle,czSinceBT};
 }
 function showShortening(p){
   const estimated=p.method==='estimate';
@@ -1109,6 +1173,7 @@ function markRates(){
   selectAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.step)===step)));
 }
 function refresh(){
+  showSingle();
   selectAll('[data-field]').forEach(b=>{
     const input=$(b.dataset.field),x=input.valueAsNumber;
     b.disabled=Number(b.dataset.inc)>0?x>=Number(input.max):x<=0;
@@ -1121,7 +1186,7 @@ function refresh(){
   $('csv').disabled=!p;
   if(!p)return;
   params=p;
-  settings[mode]={cap:p.cap,line:p.baseLine,cz:p.cz,ch:p.ch,normalG:p.normalG,method:p.method,afterCeiling:p.afterCeiling,czPer:p.czPer,chPer:p.chPer};
+  Object.assign(settings[mode],{cap:p.cap,line:p.baseLine,cz:p.cz,ch:p.ch,normalG:p.normalG,method:p.method,afterCeiling:p.afterCeiling,czPer:p.czPer,chPer:p.chPer});
   current=Math.min(current,p.cap);
   markRates();
   showShortening(p);
@@ -1213,6 +1278,7 @@ function setGame(value,scroll=false,typing=false){
   $('done').style.background=current>params.line?
     'linear-gradient(90deg, #344847 '+params.line*100/current+'%, #a42e26 '+params.line*100/current+'%)':'';
   const r=rows.find(row=>row.g===current)||forecast(mode,params,current);
+  showSingleResult(r);
   $('ev').innerHTML=unit(signed(r.value),'円');
   $('ev').className=color(Math.round(r.value));
   $('rtp').innerHTML=unit(one(r.payout),'%');
@@ -1264,6 +1330,10 @@ function example(){
     ['平均TY',one(r.ty)+'枚'],
     ['平均投資',one(r.invested)+'枚'],
     ['うち持ちメダル / 現金分',one(r.replay)+'枚 / '+one(r.cash)+'枚'],
+    ...(params.afterSingle?[
+      ['駆け抜け後0スルー',r.boostPt?'補正あり':params.czSinceBT?'CZ当選済み・補正なし':'天井当選のみ・補正なし'],
+      ['補正分',one(r.boostCoins)+'枚 ／ '+signed(r.boostYen)+'円']
+    ]:[]),
     ['平均差枚',one(r.diff)+'枚'],
     ['期待値',signed(r.value)+'円']
   ];
@@ -1276,6 +1346,7 @@ function download(){
   csv[0].push('基準破幻ライン(G)','開眼CZスルー(回)','CZ短縮(G)','チャンス目入力方法','通常消化G','チャンス目成立回数(推定含む)','チャンス目短縮(G)','追加短縮の適用量(G)');
   csv[0].push('天井後','天井後短縮(G)','道中の追加短縮','ライン前当選率(%)','天井到達率(%)','通常TY割合(天井含む)(%)');
   csv[0].push('開眼CZスルー1回の短縮(G)','チャンス目1回の短縮(G)');
+  csv[0].push('駆け抜け後0スルー','直近のBT後のCZ','出率補正(pt)','補正差枚(枚)','補正額(円)');
   const data=rows.slice();
   if(extraRow)data.push(forecast(mode,p,current));
   data.sort((a,b)=>a.g-b.g).forEach(r=>csv.push([
@@ -1284,11 +1355,13 @@ function download(){
     p.cap,p.line,p.baseTY,p.highTY,p.lend,p.exchange,p.held,p.base,p.gain,p.speed,p.fee,p.baseTY,
     p.baseLine,p.cz,p.czCut,p.method==='estimate'?'通常消化Gから推定':'実回数',p.method==='estimate'?p.normalG:'',p.chanceCount,p.chanceCut,p.appliedCut,
     p.afterCeiling?'オン':'オフ',p.ceilingCut,'なし',(100*r.beforeP).toFixed(3),(100*r.ceilingP).toFixed(3),(100*r.baseP).toFixed(3),
-    mode==='normal'?p.czPer:'',mode==='normal'?p.chPer:''
+    mode==='normal'?p.czPer:'',mode==='normal'?p.chPer:'',
+    p.afterSingle?'オン':'オフ',p.afterSingle?(p.czSinceBT?'1回以上':'0スルー'):'',r.boostPt,r.boostCoins.toFixed(2),Math.round(r.boostYen)
   ]));
   const url=URL.createObjectURL(new Blob(['\uFEFF'+csv.map(c=>c.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));
   const link=document.createElement('a');
-  link.href=url;link.download='バジリスクⅣ_期待値_'+MODES[mode].label+(p.afterCeiling?'_天井後':'')+'_'+p.line+'-'+p.cap+'G_'+step+'G毎.csv';
+  const singleName=p.afterSingle?(p.czSinceBT?'_駆け抜け後CZ済':'_駆け抜け後0スルー'):'';
+  link.href=url;link.download='バジリスクⅣ_期待値_'+MODES[mode].label+singleName+(p.afterCeiling?'_天井後':'')+'_'+p.line+'-'+p.cap+'G_'+step+'G毎.csv';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
@@ -1297,6 +1370,14 @@ function adapt(){
   fitMetrics();
 }
 selectAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+selectAll('[data-single]').forEach(b=>b.addEventListener('click',()=>{
+  settings[mode].afterSingle=b.dataset.single==='on';
+  refresh();
+}));
+selectAll('[data-single-cz]').forEach(b=>b.addEventListener('click',()=>{
+  settings[mode].czSinceBT=b.dataset.singleCz==='hit';
+  refresh();
+}));
 selectAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
   view=b.dataset.view;
   refresh();
