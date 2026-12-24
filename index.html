@@ -446,7 +446,34 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
 .vl-go{margin-top:16px}
 .vl-go .vl-main{flex:auto}
 #v-stop{color:var(--red)}
-#v-progress{width:100%;height:9px;accent-color:var(--green);margin-top:12px}
+#v-task{margin:0 20px 16px;border:1px solid #b4d9ce;background:linear-gradient(115deg,#eef8f5,#f9fcfb);border-radius:12px;padding:16px 20px;scroll-margin:16px;color:#174d42}
+.vl-tasktop,.vl-taskfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vl-taskfoot{flex-wrap:wrap}
+#v-phase{font-size:17px;font-weight:700}
+#v-elapsed{font-size:13px;color:#44665f;margin-top:4px;font-variant-numeric:tabular-nums}
+.vl-pct{font:700 23px/1 Arial,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+#v-percent{font-size:54px;letter-spacing:-.04em;margin-right:4px}
+#v-note{flex:1 1 120px;font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}
+#v-progress{width:100%;height:12px;display:block;appearance:none;-webkit-appearance:none;accent-color:var(--vl);margin:13px 0;background:#d5e8e2;border:none;border-radius:9px;overflow:hidden}
+#v-progress::-webkit-progress-bar{background:#d5e8e2}
+#v-progress::-webkit-progress-value{background:linear-gradient(90deg,#215e52,#21997d);border-radius:8px;transition:width .09s linear}
+#v-progress::-moz-progress-bar{background:#237763;border-radius:8px}
+#v-task[data-state="waiting"]{background:#fffaef;border-color:#e6c896;color:#84572a}
+#v-task[data-state="waiting"] .vl-pct{display:none}
+#v-lab.vl-loading .vl-left>:not(.vl-media),#v-lab.vl-loading .vl-right,#v-lab.vl-loading #v-bottom{display:none}
+#v-lab.vl-loading .vl-grid{display:block}
+#v-lab.vl-loading .vl-media{margin-top:0;min-height:60px}
+#v-task[data-state="done"] #v-percent{font-size:32px}
+#v-task[data-state="done"] .vl-pct{font-size:16px}
+#v-task[data-state="done"] #v-progress{height:5px;margin:9px 0}
+@media(max-width:640px){
+ #v-task{margin:0 12px 12px;padding:13px}
+ #v-phase{font-size:15px}
+ #v-percent{font-size:46px}
+ #v-note{font-size:12px}
+ .vl-pct{font-size:18px}
+ #v-task button{min-height:38px}
+}
 #v-status{margin-top:7px;color:var(--green)}
 #v-history,#v-raw{max-height:332px;overflow-y:auto;border:1px solid var(--hair);border-radius:7px;margin-top:11px;overscroll-behavior:contain;background:#fff}
 .vl-empty{text-align:center;padding:39px 8px;font-size:13px;line-height:1.9;background:#f7f9f8;color:var(--muted)}
@@ -584,7 +611,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
   <div class="vl-head">
     <div class="vl-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg></div>
     <div class="vl-title"><h2>遊技履歴を読み取る <span>端末内で解析</span></h2>
-      <p id="v-name">動画・写真は端末内で解析します。外部への送信はありません。</p>
+      <p id="v-name">動画を選ぶと自動で解析します。動画・写真は端末の外に送信しません。</p>
     </div>
     <div class="vl-actions">
       <button class="vl-sub" id="v-demo">見本動画で試す</button>
@@ -592,6 +619,17 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <button class="vl-sub" id="v-collapse" hidden aria-expanded="true">閉じる</button>
     </div>
   </div>
+  <section id="v-task" hidden aria-label="動画・写真の処理状況">
+    <div class="vl-tasktop"><div><div id="v-phase" role="status"></div><div id="v-elapsed"></div></div>
+      <div class="vl-pct" aria-hidden="true"><span id="v-percent">0</span><span>％</span></div>
+    </div>
+    <progress id="v-progress" max="100" value="0" aria-label="全体の進捗"></progress>
+    <div class="vl-taskfoot"><p id="v-note"></p>
+      <button class="vl-sub" id="v-play" hidden>タップして再開</button>
+      <button class="vl-sub" id="v-stop" hidden>中止</button>
+      <button class="vl-main" id="v-results" hidden>結果を見る</button>
+    </div>
+  </section>
   <p class="vl-error" id="v-error" role="alert" hidden></p>
   <div id="v-body" hidden>
     <div class="vl-grid">
@@ -627,8 +665,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
             <label>読み取り方法<select id="v-psm"><option value="6">表・一覧</option><option value="11">離れた文字</option></select></label>
           </div>
         </details>
-        <div class="vl-go"><button class="vl-main" id="v-start">履歴を解析する</button><button id="v-single" class="vl-sub">この画面だけ</button><button class="vl-sub" id="v-stop" hidden>中止</button></div>
-        <progress id="v-progress" max="100" value="0" hidden aria-label="解析状況"></progress>
+        <div class="vl-go"><button class="vl-main" id="v-start">履歴を解析する</button><button id="v-single" class="vl-sub">この画面だけ</button></div>
         <p id="v-status" role="status"></p>
       </div>
       <div class="vl-right">
@@ -1691,6 +1728,7 @@ function expand(on){
 }
 function resetMedia(){
   mediaId++;
+  clearLoad();endMeter();
   boardReset();
   v('reader').value='auto';
   if(run)cancel();
@@ -1700,8 +1738,8 @@ function resetMedia(){
   video.removeAttribute('src');video.load();photo.removeAttribute('src');
   if(url)URL.revokeObjectURL(url);
   url='';v('file').value='';v('collapse').hidden=true;expand(false);
-  v('progress').hidden=true;v('whole').hidden=true;
-  v('name').textContent='動画・写真は端末内で解析します。外部への送信はありません。';
+  v('whole').hidden=true;
+  v('name').textContent=defaultTitle;
   status('');error('');setDrawing(false);
   frames=[];rowsRead=[];manual.clear();v('raw').hidden=true;v('raw').replaceChildren();
   v('history').innerHTML='<div class="vl-empty">解析後、ここに履歴の候補が並びます。<br>時刻を押すと元の画面を確認できます。</div>';
@@ -1715,6 +1753,59 @@ function decode(id){
   for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
   return bytes;
 }
+let loading=null,progressClock=0,progressStart=0,highWater=0;
+const defaultTitle=v('name').textContent;
+function elapsed(){
+  const seconds=Math.floor((performance.now()-progressStart)/1000);
+  v('elapsed').textContent='経過 '+Math.floor(seconds/60)+'分'+String(seconds%60).padStart(2,'0')+'秒';
+}
+function meter(percent,phase,note){
+  highWater=Math.max(highWater,Math.min(100,Math.floor(percent)));
+  v('progress').value=highWater;
+  v('percent').textContent=String(highWater);
+  if(phase!==v('phase').textContent)v('phase').textContent=phase;
+  v('note').textContent=note;
+}
+function startMeter(phase,note){
+  clearInterval(progressClock);
+  highWater=0;progressStart=performance.now();
+  v('task').hidden=false;v('task').dataset.state='running';
+  v('play').hidden=v('results').hidden=true;
+  v('stop').hidden=false;v('collapse').disabled=true;
+  meter(0,phase,note);elapsed();progressClock=setInterval(elapsed,500);
+  if(v('task').getBoundingClientRect().top<0||v('task').getBoundingClientRect().bottom>innerHeight)
+    v('task').scrollIntoView({block:'start'});
+}
+function endMeter(success=false){
+  clearInterval(progressClock);v('stop').hidden=true;v('collapse').disabled=false;
+  v('play').hidden=true;
+  if(!success){v('task').hidden=true;return}
+  elapsed();v('task').dataset.state='done';v('results').hidden=false;
+  meter(100,'解析完了','');
+  showSummary();
+}
+function showSummary(){
+  if(v('task').hidden||v('task').dataset.state!=='done')return;
+  v('note').textContent=rowsRead.length?
+    (val('cz')===''?'履歴 '+rowsRead.length+'件':'開眼スルー '+val('cz')+'回')+
+    (v('line').textContent==='—'?'':' ・ 破幻ライン '+v('line').textContent)+'　集計を確認してください。':
+    '履歴が見つかりません。読み取り範囲を調整してください。';
+}
+v('results').onclick=()=>{
+  expand(true);
+  const el=rowsRead.length?v('history').parentElement:v('media');
+  el.scrollIntoView({block:'start'});
+};
+function clearLoad(){
+  if(loading){
+    clearInterval(loading.poll);
+    loading.reader?.abort?.();
+    loading=null;
+  }
+  v('lab').classList.remove('vl-loading');
+  video.onloadedmetadata=video.oncanplay=video.onloadeddata=video.onplaying=video.ondurationchange=null;
+  v('play').onclick=null;
+}
 function loadMedia(file,demo=false){
   if(!file)return;
   resetMedia();
@@ -1723,30 +1814,104 @@ function loadMedia(file,demo=false){
   const src=imageMode?photo:video;
   video.hidden=imageMode;photo.hidden=!imageMode;
   v('torder').hidden=v('single').hidden=v('segment').hidden=imageMode;
-  v('name').textContent=(demo?'見本動画（架空の履歴）':'端末内のファイル　'+file.name)+'　読み込み中…';
-  url=URL.createObjectURL(file);
-  src.onerror=()=>{
+  const title=demo?'見本動画（架空の履歴）':file.name;
+  v('name').textContent=title+'　'+(file.size/1048576).toFixed(1)+' MB';
+  v('lab').classList.add('vl-loading');expand(true);
+  startMeter(imageMode?'写真を準備中':'動画を準備中','端末内のファイルを確認しています');
+  const state=loading={start:performance.now(),poll:0};
+  function reread(){
+    if(imageMode||state.reader||file.size>64*1024*1024||!file.size||loading!==state)return false;
+    // 写真ライブラリのファイル参照から映像を取得できないときだけ、メモリ上のコピーを試す。
+    const reader=state.reader=new FileReader();
+    reader.onprogress=e=>{
+      if(loading===state&&e.lengthComputable)meter(6+3*e.loaded/e.total,'動画を再読み込み中',Math.round(e.loaded/1048576)+' / '+Math.ceil(e.total/1048576)+' MB');
+    };
+    reader.onload=()=>{
+      if(loading!==state)return;
+      const type=/\.(mov|m4v|mp4)$/i.test(file.name)?'video/mp4':file.type;
+      const fresh=URL.createObjectURL(new Blob([reader.result],{type}));
+      URL.revokeObjectURL(url);url=fresh;
+      state.reader=true;state.nudge=false;
+      video.src=fresh;video.load();play();
+    };
+    reader.onerror=()=>{if(loading===state)promptRetry('端末の「写真」で動画を最後まで開けることを確認し、再試行してください。')};
+    reader.readAsArrayBuffer(file);
+    return true;
+  }
+  const fail=()=>{
     if(id!==mediaId)return;
+    if(reread())return;
     resetMedia();
-    error('この形式を再生できません。H.264のMP4か、履歴を一時停止した画面のPNG・JPEGを選んでください。');
+    error('この形式を読み込めませんでした。iPhoneの「写真」で動画を再生できることを確認し、もう一度選ぶか、MP4・JPEG・PNGをお試しください。');
   };
-  src[imageMode?'onload':'onloadeddata']=()=>{
-    if(id!==mediaId||ready)return;
-    if(!imageMode&&(!Number.isFinite(video.duration)||video.duration<=0||!video.videoWidth)){src.onerror();return}
-    ready=true;
+  function available(){
+    if(id!==mediaId||loading!==state||ready)return;
+    if(!imageMode){
+      if(!(video.videoWidth&&video.videoHeight&&Number.isFinite(video.duration)&&video.duration>0))return;
+      if(!state.reader)meter(6,'動画を準備中','映像を読み込んでいます');
+      if(video.readyState<2){
+        if(!state.nudge&&!video.seeking){
+          state.nudge=true;
+          try{video.currentTime=Math.min(.01,video.duration/2)}catch{}
+        }
+        return;
+      }
+      video.pause();
+    }
+    clearLoad();ready=true;
     const stamp=imageMode?'写真':timeText(video.duration);
-    v('name').textContent=(demo?'見本動画（架空の履歴）':file.name)+'　'+stamp+'　端末内で処理';
-    v('size').textContent=(imageMode?photo.naturalWidth:video.videoWidth)+' × '+(imageMode?photo.naturalHeight:video.videoHeight);
+    v('name').textContent=title+'　'+stamp+'　端末内で処理';
+    v('size').textContent=dimensions().join(' × ');
     v('from').value=0;v('to').value=imageMode?0:Math.ceil(video.duration*100)/100;
     v('collapse').hidden=false;expand(true);
     v('tip').textContent=demo?'見本では同じ履歴が複数回映ります。起点より前の2行は集計の対象外です。':'周囲の文字や反射を避け、履歴表の部分だけを囲むと読み取りやすくなります。';
-    status(imageMode?'1画面を読み取ります。':'長い動画は「読み取り設定」で履歴が映る時間を指定できます。');
     update();
-    if(!demo)boardDetect();
-    if(demo)scan(false);
-  };
-  src.src=url;
+    if(imageMode){
+      endMeter();status('「履歴を解析する」で写真を読み取ります。');boardDetect();return;
+    }
+    meter(10,'履歴表を検索中','動画の中から履歴を探しています');
+    v('play').hidden=true;v('task').dataset.state='running';
+    scan(false,true);
+  }
+  function promptRetry(message){
+    if(loading!==state)return;
+    v('task').dataset.state='waiting';
+    meter(highWater,'動画を開けませんでした',message);
+    clearInterval(progressClock);src.onerror=null;clearLoad();
+    v('play').textContent='再試行';v('play').hidden=false;
+    v('play').onclick=()=>loadMedia(file,demo);
+  }
+  function play(){
+    if(loading!==state)return;
+    video.muted=video.defaultMuted=true;video.playsInline=true;
+    video.play()?.then(available).catch(()=>{
+      if(loading===state)v('play').hidden=false;
+    });
+  }
+  src.onerror=fail;
+  try{url=URL.createObjectURL(file)}catch{fail();return}
+  meter(2,imageMode?'写真を準備中':'動画を準備中','ファイルを開いています');
+  state.poll=setInterval(()=>{
+    if(loading!==state)return;
+    if(!imageMode)available();
+    if(loading!==state)return;
+    const ms=performance.now()-state.start;
+    if(ms>=14000){
+      promptRetry('読み込みが進まないため停止しました。端末の「写真」で一度開き、再試行してください。');
+    }else if(ms>=3500&&!imageMode&&!state.reader){
+      reread();
+    }else if(ms>=2200&&!imageMode&&(!state.reader||state.reader===true)){
+      v('play').hidden=false;
+      meter(highWater,'映像を待っています','動かない場合は「タップして再開」を押してください。');
+    }
+  },250);
+  if(imageMode){photo.onload=available;photo.src=url;return}
+  v('play').textContent='タップして再開';v('play').onclick=play;
+  video.onloadedmetadata=video.oncanplay=video.onloadeddata=video.onplaying=video.ondurationchange=available;
+  video.muted=true;video.playsInline=true;video.preload='auto';video.src=url;
+  video.load();play();
 }
+
 v('open').onclick=()=>v('file').click();
 v('file').onchange=e=>loadMedia(e.target.files[0]);
 v('clear').onclick=resetMedia;
@@ -1801,10 +1966,11 @@ v('whole').onclick=()=>{clip=null;v('whole').hidden=true;setDrawing(false);v('si
 window.addEventListener('resize',()=>{if(!v('crop').hidden)setDrawing(true)});
 function check(job){if(run!==job)throw new DOMException('中止','AbortError')}
 function cancel(){
+  if(loading){resetMedia();v('name').textContent='読み込みを中止しました。別のファイルを選べます。';return}
   if(!run)return;
   const currentJob=run;
   run=null;currentJob.abort.abort();currentJob.worker?.terminate();
-  busy(false);v('progress').hidden=true;status('解析を中止しました。前回の結果は変更していません。');
+  video.pause();video.playbackRate=1;busy(false);endMeter();status('解析を中止しました。前回の結果は変更していません。');
 }
 function busy(on){
   for(const id of ['reader','all','cap','cz','game','method','ch','total'])v(id).disabled=on;
@@ -1829,7 +1995,7 @@ async function seek(job,t){
       if(reason)reject(reason);else resolve();
     };
     const stop=()=>done(Error('中止')),end=()=>done(),fail=()=>done(Error('指定した位置を再生できません。区間を短くして再試行してください。'));
-    const timer=setTimeout(fail,12000);
+    const timer=setTimeout(fail,4500);
     signal.addEventListener('abort',stop);video.addEventListener('seeked',end);video.addEventListener('error',fail);
     video.currentTime=target;
   });
@@ -1856,7 +2022,7 @@ async function sample(job,from,to){
     await seek(job,time);check(job);
     const sig=signature(c),delta=distance(snapshots.at(-1)?.sig,sig);
     snapshots.push({time,sig,delta});
-    v('progress').value=30*(i+1)/n;
+    meter(13+19*(i+1)/n,'スクロールを確認中',(i+1)+' / '+n+'か所');
     status('スクロール位置を確認中　'+(i+1)+' / '+n);
   }
   // 同じ表示が連続する場合は中央の静止画を選ぶ。動き続ける区間は一定間隔で補う。
@@ -1912,23 +2078,32 @@ function recognize(job,request){
     worker.postMessage(request);
   });
 }
-async function scan(one){
+async function scan(one,automatic=false){
   if(!ready||run)return;
   error('');
   const from=Number(val('from')),to=Math.min(video.duration,Number(val('to')));
   if(!imageMode&&!one&&(!val('from')||from<0||!(to>from))){error('開始と終了の秒数を動画の範囲内で指定してください。');return}
-  const job={abort:new AbortController()};run=job;
-  video.pause();const position=imageMode?0:video.currentTime;
-  setDrawing(false);busy(true);v('progress').hidden=false;v('progress').value=0;
+  const job={abort:new AbortController(),start:performance.now()};run=job;
+  video.pause();const position=imageMode||automatic?0:video.currentTime;
+  if(!automatic)startMeter('履歴表を検索中','読み取り範囲を確認しています');
+  meter(10,'履歴表を検索中','読み取り範囲を確認しています');
+  setDrawing(false);busy(true);
+  let success=false;
+  const timeout=setTimeout(()=>{
+    if(run!==job)return;
+    cancel();error('解析に時間がかかるため停止しました。「読み取り設定」で履歴が映る10〜15秒に絞るか、履歴部分を囲んで再試行してください。');
+  },32000);
   try{
-    if(await scanBoard(job,one,from,to,position))return;
+    if(await scanBoard(job,one,from,to,position)){success=true;return}
     const times=imageMode||one?[position]:await sample(job,from,to);
     check(job);status('端末内の文字認識を準備中…');
+    meter(33,'文字認識を準備中','日本語の認識データを展開しています');
     const workerSource=await new Response(new Blob([decode('core')]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     check(job);
     const workerUrl=URL.createObjectURL(new Blob([workerSource],{type:'application/javascript'}));
     try{job.worker=new Worker(workerUrl)}finally{URL.revokeObjectURL(workerUrl)}
     await recognize(job,{language:decode('jpn')});
+    meter(38,'文字を読み取り中','0 / '+times.length+'画面');
     const read=[];
     for(const [i,time] of times.entries()){
       check(job);status('履歴の文字を読み取り中　'+(i+1)+' / '+times.length+'画面');
@@ -1936,17 +2111,19 @@ async function scan(one){
       const data=await recognize(job,{image:await snapshot(),psm:val('psm')});
       const lines=readLines(data.tsv);
       read.push({time,lines,raw:data.text});
-      v('progress').value=30+70*(i+1)/times.length;
+      meter(38+59*(i+1)/times.length,'文字を読み取り中',(i+1)+' / '+times.length+'画面');
     }
     check(job);boardReset();frames=read;
     if(!imageMode)video.currentTime=position;
     manual.clear();collect();
     status(times.length+'画面を解析しました。'+(rowsRead.length?'履歴と集計を確認してください。':'候補なし。履歴部分を囲むか、文字の色を変えて再試行してください。')+
       (times.length===56||(!one&&!imageMode&&to-from>48)?' 長い動画は一部を間引いています。':''));
-  }catch(e){if(run===job){error('解析できませんでした。'+e.message);status('解析に失敗しました。動画は外部に送信されていません。');v('progress').hidden=true}}
+    success=true;
+  }catch(e){if(run===job){error('解析できませんでした。'+e.message);status('解析に失敗しました。動画は外部に送信されていません。')}}
   finally{
+    clearTimeout(timeout);
     job.worker?.terminate();
-    if(run===job){run=null;busy(false);boardPreview()}
+    if(run===job){run=null;busy(false);boardPreview();endMeter(success)}
   }
 }
 v('start').onclick=()=>scan(false);v('single').onclick=()=>scan(true);v('stop').onclick=cancel;
@@ -2075,7 +2252,7 @@ for(const k of ['cz','game','ch','cap'])v(k).addEventListener('input',()=>{manua
 function update(){
   const apply=v('apply');
   apply.disabled=true;v('cut').textContent=v('line').textContent='—';
-  function stop(text){v('detail').textContent=text;return null}
+  function stop(text){v('detail').textContent=text;showSummary();return null}
   if(!ready)return stop('');
   if(mode!=='normal')return stop('設定変更後は短縮対象外です。下の計算条件を「設定変更後以外」にすると反映できます。');
   if(!params||!$('error').hidden)return stop('下の計算条件の入力を確認してください。');
@@ -2100,13 +2277,14 @@ function update(){
     +(inherit.length?'。引き継ぎ項目は'+inherit.join('、')+'です。':'。')
     +(calc.totalCut>data.baseLine?'下限は0Gです。':'');
   apply.disabled=!!run;
+  showSummary();
   return {data,g};
 }
 v('apply').onclick=()=>{
   const result=update();
   if(!result||run)return;
   restoreHistory(result.data);current=result.g;refresh();
-  expand(false);
+  expand(false);endMeter();
   v('name').textContent='試算に反映済み　破幻ライン '+fmtG(params.line)+' ・ 現在のBT間 '+fmtG(current)+'　'+(totals.origin<0?'起点は未確認です。':'元の履歴は「履歴を開く」で確認できます。');
   document.querySelector('.result').scrollIntoView({block:'start'});
 };
@@ -2357,18 +2535,22 @@ function boardShowLedger(entries){
 }
 
 let boardInfo=null,boardList=[],boardFrames=[],boardOnly=true;
-function boardCapture(c){
-  const [,,w,h]=cropRect();
+// 一度検出した表の上下に余白を残し、以後はその帯だけを走査する。
+function boardCapture(c,hint=null){
+  const [rx,ry,w,h]=cropRect();
   const scale=Math.min(1,1200/w,2270/h);
-  if(c.width!==Math.round(w*scale))c.width=Math.round(w*scale);
-  if(c.height!==Math.round(h*scale))c.height=Math.round(h*scale);
+  const start=hint?Math.max(0,Math.floor(h*(hint[1]-.04))):0;
+  const bottom=hint?Math.min(h,Math.ceil(h*(hint[1]+hint[3]+.04))):h;
+  const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round((bottom-start)*scale));
+  if(c.width!==cw)c.width=cw;
+  if(c.height!==ch)c.height=ch;
   const ctx=c.getContext('2d',{willReadFrequently:true});
-  ctx.drawImage(imageMode?photo:video,...cropRect(),0,0,c.width,c.height);
-  const m=boardMask(ctx.getImageData(0,0,c.width,c.height));
+  ctx.drawImage(imageMode?photo:video,rx,ry+start,w,bottom-start,0,0,cw,ch);
+  const m=boardMask(ctx.getImageData(0,0,cw,ch));
   const b=boardFind(m);
   if(!b)return {readings:[]};
   const readings=boardRead(m,b);
-  const rect=[b.x/c.width,(b.y-.046*b.s)/c.height,b.s/c.width,.322*b.s/c.height];
+  const rect=[b.x/cw,(start+(b.y-.046*b.s)/scale)/h,b.s/cw,.322*b.s/scale/h];
   return {readings,rect};
 }
 function boardPreview(){
@@ -2399,38 +2581,120 @@ function boardDetect(){
     v('tip').textContent='実機の履歴表を検出しました。範囲を囲まず、そのまま解析できます。';
   }
 }
+function continuous(job,from,to,capture){
+  // 通常再生と同じ順序で復号し、フレームごとのシークを避ける。
+  return new Promise((resolve,reject)=>{
+    const signal=job.abort.signal;
+    let finished=false,handle=0,last=from,lastWall=performance.now(),gap=false;
+    const abort=()=>finish(false);
+    const finish=(ok,err)=>{
+      if(finished)return;
+      finished=true;
+      clearInterval(watch);
+      if(handle)video.cancelVideoFrameCallback(handle);
+      video.removeEventListener('ended',end);
+      signal.removeEventListener('abort',abort);
+      video.pause();video.playbackRate=1;
+      if(err)reject(err);else resolve(ok&&!gap);
+    };
+    const end=()=>finish(to-last<.35);
+    const watch=setInterval(()=>{
+      if(performance.now()-lastWall>1200)finish(false);
+    },300);
+    function captureFrame(now,{mediaTime:t}){
+      if(finished)return;
+      if(signal.aborted)return finish(false);
+      try{
+        if(t>=to)return end();
+        if(t-last>.24)gap=true;
+        if(t-last>=.041){
+          last=t;lastWall=performance.now();
+          capture(t);
+          meter(13+77*(t-from)/(to-from),'履歴を読み取り中',t.toFixed(1)+' / '+to.toFixed(1)+'秒　・　画面を開いたままお待ちください');
+        }
+        handle=video.requestVideoFrameCallback(captureFrame);
+      }catch(e){finish(false,e)}
+    }
+    signal.addEventListener('abort',abort,{once:true});
+    video.addEventListener('ended',end,{once:true});
+    try{
+      video.muted=true;video.playbackRate=1.5;
+      handle=video.requestVideoFrameCallback(captureFrame);
+      video.play().catch(()=>finish(false));
+    }catch{finish(false)}
+  });
+}
 async function scanBoard(job,one,from,to,position){
   if(val('reader')==='ocr')return false;
   const single=one||imageMode,c=canvas(1,1),results=[];
   const n=single?1:Math.min(360,Math.ceil((to-from)*12));
-  let found=false;
-  for(let i=0;i<n;i++){
-    const t=single?position:from+(to-from)*i/n;
-    await seek(job,t);check(job);
-    const f=boardCapture(c);
-    if(f.rect&&f.readings.length>=2)found=true;
+  let hint=null,found=false;
+  function capture(t){
+    let f=boardCapture(c,hint);
+    if(!f.rect&&hint)f=boardCapture(c);
+    if(f.rect&&f.readings.length>=2){hint=f.rect;found=true}
     if(f.rect&&f.readings.length)results.push({...f,time:t});
-    if(!found&&val('reader')==='auto'&&(single||i>=3)){
-      if(i===3&&n>=12){
-        // 冒頭でメニューを開いている場合は、中盤も確認する。
-        for(const p of [.25,.5,.75]){
-          await seek(job,from+p*(to-from));check(job);
-          const probe=boardCapture(c);
-          if(probe.rect&&probe.readings.length>=2){found=true;break}
+    return f;
+  }
+  await seek(job,single?position:from);check(job);
+  capture(single?position:from);
+  if(!single&&!found){
+    for(const p of [.18,.47,.74]){
+      const t=from+p*(to-from);
+      await seek(job,t);check(job);capture(t);
+      if(found)break;
+    }
+  }
+  if(!found&&val('reader')==='auto')return false;
+  if(!single){
+    meter(13,'履歴を読み取り中','履歴表の位置を照合しました');
+    let streamed=false;
+    if(video.requestVideoFrameCallback&&to-from<27&&found){
+      await seek(job,from);check(job);
+      streamed=await continuous(job,from,to,capture);
+      check(job);
+    }
+    if(!streamed){
+      // 再生制限のある端末では停止画を順に取得する。
+      const base=highWater;
+      if(base>=85)results.length=0;
+      for(let i=0;i<n;i++){
+        const t=from+(to-from)*i/n;
+        await seek(job,t);check(job);
+        const f=capture(t);
+        if(f.readings.filter(r=>r.loss<.15).length<3&&t+.018<to){
+          await seek(job,t+.018);check(job);capture(t+.018);
         }
+        meter(base+(94-base)*(i+1)/n,'履歴を照合中',(i+1)+' / '+n+'画面');
       }
-      if(!found)return false;
+    }else{
+      // スクロールの残像で番号が抜けたり、読み取りが曖昧なときだけ再検査する。
+      const initial=boardVote(results),again=new Set();
+      for(let i=0;i<initial.length;i++){
+        const r=initial[i],prev=initial[i-1];
+        if(r.gap){
+          const a=prev?.time??from,b=r.time;
+          for(let t=a;t<b;t+=.075)again.add(t);
+        }
+        if(r.conflict)for(const dt of [-.067,-.033,.034,.067])again.add(r.time+dt);
+      }
+      const retry=[...again].filter(t=>t>=from&&t<to).sort((a,b)=>a-b).slice(0,48);
+      for(let i=0;i<retry.length;i++){
+        if(performance.now()-job.start>26500)break;
+        const t=retry[i];
+        await seek(job,t);check(job);
+        const f=capture(t);
+        if(f.readings.filter(r=>r.loss<.15).length<2&&t+.018<to){
+          await seek(job,t+.018);check(job);capture(t+.018);
+        }
+        meter(90+7*(i+1)/retry.length,'読み取りを再確認中',(i+1)+' / '+retry.length+'画面');
+      }
     }
-    // スクロール時に一コマおきに残像が出る場合は、次のコマでも照合。
-    if(!single&&found&&f.readings.filter(r=>r.loss<.15).length<3&&t+.018<to){
-      await seek(job,t+.018);check(job);
-      const alt=boardCapture(c);
-      if(alt.rect&&alt.readings.length)results.push({...alt,time:t+.018});
-    }
-    status('実機の履歴番号とゲーム数を照合中　'+(i+1)+' / '+n);
-    v('progress').value=100*(i+1)/n;
   }
   check(job);
+  meter(98,'集計中','重複を除き、開眼の成否を確認しています');
+  results.sort((a,b)=>a.time-b.time);
+
   const items=boardVote(results);
   if(!items.length){
     if(val('reader')==='auto')return false;
