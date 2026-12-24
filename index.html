@@ -66,9 +66,8 @@ label{display:block;font-size:13px;font-weight:550;color:#394449}
 .cuts,.single{grid-column:1/-1;margin-top:15px;padding-top:12px;border-top:1px solid var(--hair)}
 .single>.event-row{margin-top:0}
 .single #singleNote{text-wrap:wrap;line-height:1.6}
-.single #singleHint{color:var(--green)}
 .single h3{color:var(--ink);letter-spacing:-.02em}
-.single [hidden],#singleResult[hidden]{display:none}
+#singleResult[hidden]{display:none}
 #singleResult{display:flex;align-items:center;justify-content:space-between;gap:3px 10px;flex-wrap:wrap;margin-top:12px;padding:7px 10px;background:#eaf5f1;color:var(--green);font-size:12px;font-weight:550;border-radius:6px}
 #singleResult b{font-size:13px}
 #singleResult.inactive{color:var(--muted);background:#f3f5f4}
@@ -451,6 +450,12 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
 .vl-tools{margin:8px 0;gap:8px;flex-wrap:wrap}
 .vl-tools .vl-sub{min-height:33px;font-size:12px;padding:6px 10px}
 .vl-help{margin-top:6px}
+#v-lastBT{border:1px solid var(--hair);border-radius:7px;margin-top:10px;padding:9px 12px}
+#v-lastBT>div{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#v-singleState{font-size:12px;color:var(--muted)}
+#v-lastBT.active{background:#eff6f3;border-color:#cde4db}
+#v-lastBT.active #v-singleState{color:var(--green)}
+#v-singleReason{margin-top:2px;font-size:12px;line-height:1.6;color:var(--muted)}
 .vl-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:10px;align-items:end}
 #v-lab select,#v-lab input[type=number],.vl-row select{background:white;border:1px solid #cdd5d2;width:100%;border-radius:6px;height:37px;padding:4px 9px;margin-top:5px;color:var(--ink);font-size:14px;outline-offset:2px}
 #v-lab input[type=number]:focus{outline:2px solid #79b6a5}
@@ -690,6 +695,10 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
         <div id="v-raw" hidden></div>
         <p id="v-warn" class="vl-warn" hidden></p>
         <div class="vl-line"><h3><i>3</i>集計を確認</h3><button class="vl-link" id="v-recount">履歴から再集計</button></div>
+        <div id="v-lastBT" hidden role="status">
+          <div><strong>駆け抜け後0スルー</strong><b id="v-singleState"></b></div>
+          <p id="v-singleReason"></p>
+        </div>
         <div id="v-special" hidden>
           <div id="v-audit" hidden></div>
           <details class="vl-opts" id="v-ledger">
@@ -742,16 +751,6 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
         </div>
       </div>
       <p class="origin-note" id="singleNote">駆け抜け後は50％で開眼Eに移行。<br>CZかATに当選で再抽選のため0スルーだけ補正を掛ける。</p>
-      <div id="singleOptions" hidden>
-        <div class="event-row">
-          <div class="event-label">直近のBT後のCZ</div>
-          <div class="method-tabs ceiling-tabs" role="group" aria-label="直近のBT後のCZ">
-            <button data-single-cz="zero" aria-pressed="true">0スルー</button>
-            <button data-single-cz="hit" aria-pressed="false">1回以上</button>
-          </div>
-        </div>
-        <p class="origin-note" id="singleHint" aria-live="polite"></p>
-      </div>
     </section>
     <section class="cuts" data-normal-only aria-labelledby="cutTitle">
       <div class="cut-title">
@@ -911,7 +910,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
   <header><h2 id="guide-title">計算方法とデータ</h2><button aria-label="閉じる" id="closeGuide"><svg class="ic"><use href="#close"/></svg></button></header>
   <div class="guidebody">
     <h3>駆け抜け後0スルー</h3>
-    <p>前回のBTが単発で終わり、その後まだCZやATに当選していない場合にオンにします。CZに当選したら「1回以上」に切り替えてください。破幻ライン短縮用の累計とは別に判定します。</p>
+    <p>直前のBTが単発で終わり、その後まだCZやATに当選していない場合にオンにします。CZやATに当選したらオフに戻してください。破幻ライン短縮用の累計とは別に判定します。</p>
     <p>出率の補正分を平均差枚に加え、交換単価で円換算して期待値と時給に反映します。初当り分布、TY、破幻ラインは変わりません。天井当選しか残らない行は補正の対象外です。</p>
     <h3>打ち始める時点の破幻ライン</h3>
     <p>「設定変更後」はBT天井800G、基準ライン700Gが初期値です。破幻ラインの短縮は適用しません。</p>
@@ -957,11 +956,6 @@ const MODES = {
 const DEFAULTS = {baseTY:440, highTY:1000, lend:50, exchange:50, held:460, base:30.6, gain:3.5, speed:800, fee:0};
 const SHORTENING = {cz:0, ch:0, normalG:0, method:'count', afterCeiling:false};
 const CUT_RATES = {czPer:30, chPer:10};
-const SINGLE_DEFAULTS = {afterSingle:false, czSinceBT:false};
-function singlePoints(mode,p,g){
-  // 短縮用の累計とは起点が異なる。天井当選しか残らない行ではCZの恩恵はない。
-  return p.afterSingle && p.czSinceBT===false && g+1<p.cap ? 3 : 0;
-}
 
 // 打ち始める時点で判明している短縮だけを適用。全行で同じラインを使う。
 function shorten(baseLine, {cz, ch, normalG, method, afterCeiling, czPer=CUT_RATES.czPer, chPer=CUT_RATES.chPer}){
@@ -1021,7 +1015,7 @@ function forecast(mode, p, g){
   const invested=games*burn, cash=spendCash/n, replay=Math.max(0,invested-cash);
   const totalG=games+ty/p.gain;
   // 駆け抜け後の補正は出率のポイント差。TYと初当り分布を変えず、同じ総投入枚数で換算。
-  const boostPt=singlePoints(mode,p,g);
+  const boostPt=p.afterSingle && g+1<p.cap ? 3 : 0;
   const boostCoins=3*totalG*boostPt/100;
   const boostYen=boostCoins*1000/p.exchange;
   const diff=ty-invested+boostCoins;
@@ -1060,19 +1054,14 @@ let mode='normal', step=50, current=0, params, rows=[], selected=null, extraRow=
 let afterCeiling=false, view='value';
 let settings={}, method='count';
 function showSingle(){
-  const {afterSingle,czSinceBT}=settings[mode];
+  const {afterSingle}=settings[mode];
   selectAll('[data-single]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.single==='on')===afterSingle)));
-  selectAll('[data-single-cz]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.singleCz==='hit')===czSinceBT)));
-  $('singleOptions').hidden=!afterSingle;
-  $('singleHint').textContent=czSinceBT?'CZ当選済みのため、出率補正なし。':
-    mode==='normal'?'短縮用の累計とは別に、CZ当選後は「1回以上」を選択。':'CZ当選後は「1回以上」を選択してください。';
 }
 function showSingleResult(r){
   $('singleResult').hidden=!params.afterSingle;
   if(!params.afterSingle)return;
   $('singleResult').classList.toggle('inactive',!r.boostPt);
-  $('singleStatus').textContent=r.boostPt?'駆け抜け後0スルー':
-    params.czSinceBT?'駆け抜け後・CZ当選済み':'天井当選のみ';
+  $('singleStatus').textContent=r.boostPt?'駆け抜け後0スルー':'天井当選のみ';
   $('singleDelta').textContent=r.boostPt?'補正額 '+signed(r.boostYen)+'円':'補正なし';
 }
 function setCeiling(active){
@@ -1095,7 +1084,7 @@ function restoreHistory(data){
 }
 function init(){
   settings={};
-  for(const [name,m] of Object.entries(MODES)) settings[name]={cap:m.cap,line:m.line,...SHORTENING,...SINGLE_DEFAULTS};
+  for(const [name,m] of Object.entries(MODES)) settings[name]={cap:m.cap,line:m.line,...SHORTENING,afterSingle:false};
   Object.assign(settings.normal,CUT_RATES);
   for(const [key,value] of Object.entries(DEFAULTS)) $(key).value=value;
   step=50;
@@ -1142,8 +1131,7 @@ function readInputs(){
     p[key]=el.valueAsNumber;
   }
   $('error').hidden=true;
-  const {afterSingle,czSinceBT}=settings[mode];
-  return {...p,...shorten(p.line,p),afterSingle,czSinceBT};
+  return {...p,...shorten(p.line,p),afterSingle:settings[mode].afterSingle};
 }
 function showShortening(p){
   const estimated=p.method==='estimate';
@@ -1331,7 +1319,7 @@ function example(){
     ['平均投資',one(r.invested)+'枚'],
     ['うち持ちメダル / 現金分',one(r.replay)+'枚 / '+one(r.cash)+'枚'],
     ...(params.afterSingle?[
-      ['駆け抜け後0スルー',r.boostPt?'補正あり':params.czSinceBT?'CZ当選済み・補正なし':'天井当選のみ・補正なし'],
+      ['駆け抜け後0スルー',r.boostPt?'補正あり':'天井当選のみ・補正なし'],
       ['補正分',one(r.boostCoins)+'枚 ／ '+signed(r.boostYen)+'円']
     ]:[]),
     ['平均差枚',one(r.diff)+'枚'],
@@ -1346,7 +1334,7 @@ function download(){
   csv[0].push('基準破幻ライン(G)','開眼CZスルー(回)','CZ短縮(G)','チャンス目入力方法','通常消化G','チャンス目成立回数(推定含む)','チャンス目短縮(G)','追加短縮の適用量(G)');
   csv[0].push('天井後','天井後短縮(G)','道中の追加短縮','ライン前当選率(%)','天井到達率(%)','通常TY割合(天井含む)(%)');
   csv[0].push('開眼CZスルー1回の短縮(G)','チャンス目1回の短縮(G)');
-  csv[0].push('駆け抜け後0スルー','直近のBT後のCZ','出率補正(pt)','補正差枚(枚)','補正額(円)');
+  csv[0].push('駆け抜け後0スルー','出率補正(pt)','補正差枚(枚)','補正額(円)');
   const data=rows.slice();
   if(extraRow)data.push(forecast(mode,p,current));
   data.sort((a,b)=>a.g-b.g).forEach(r=>csv.push([
@@ -1356,11 +1344,11 @@ function download(){
     p.baseLine,p.cz,p.czCut,p.method==='estimate'?'通常消化Gから推定':'実回数',p.method==='estimate'?p.normalG:'',p.chanceCount,p.chanceCut,p.appliedCut,
     p.afterCeiling?'オン':'オフ',p.ceilingCut,'なし',(100*r.beforeP).toFixed(3),(100*r.ceilingP).toFixed(3),(100*r.baseP).toFixed(3),
     mode==='normal'?p.czPer:'',mode==='normal'?p.chPer:'',
-    p.afterSingle?'オン':'オフ',p.afterSingle?(p.czSinceBT?'1回以上':'0スルー'):'',r.boostPt,r.boostCoins.toFixed(2),Math.round(r.boostYen)
+    p.afterSingle?'オン':'オフ',r.boostPt,r.boostCoins.toFixed(2),Math.round(r.boostYen)
   ]));
   const url=URL.createObjectURL(new Blob(['\uFEFF'+csv.map(c=>c.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));
   const link=document.createElement('a');
-  const singleName=p.afterSingle?(p.czSinceBT?'_駆け抜け後CZ済':'_駆け抜け後0スルー'):'';
+  const singleName=p.afterSingle?'_駆け抜け後0スルー':'';
   link.href=url;link.download='バジリスクⅣ_期待値_'+MODES[mode].label+singleName+(p.afterCeiling?'_天井後':'')+'_'+p.line+'-'+p.cap+'G_'+step+'G毎.csv';
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -1372,10 +1360,6 @@ function adapt(){
 selectAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 selectAll('[data-single]').forEach(b=>b.addEventListener('click',()=>{
   settings[mode].afterSingle=b.dataset.single==='on';
-  refresh();
-}));
-selectAll('[data-single-cz]').forEach(b=>b.addEventListener('click',()=>{
-  settings[mode].czSinceBT=b.dataset.singleCz==='hit';
   refresh();
 }));
 selectAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
@@ -1684,22 +1668,29 @@ function parseEvent({text,confidence=100},time=0){
   const s=text.normalize('NFKC').toUpperCase().replace(/[\s,，:：|｜]/gu,'').replace(/(\d)[Ｇg]/g,'$1G');
   const games=Array.from(s.matchAll(/(\d{1,6})(?:G|ゲーム)/g),m=>Number(m[1]));
   const g=games[0]??null;
-  const count=s.match(/(\d{1,3})回(?!目|転)/)?.[1];
+  // 「1回前」は履歴番号。開眼やチャンス目の回数には含めない。
+  const position=s.match(/(\d+)回前/);
+  const index=position?Number(position[1]):null;
+  const count=s.match(/(\d{1,3})回(?!前|目|転)/)?.[1];
+  const name=s.replace(/[「」『』【】()[\]・]/g,'');
+  const initial=/初(?:当(?:たり|り|リ)?)?(?:BT|バジリスクタイム)|(?:BT|バジリスクタイム)初/.test(name);
+  const continuation=/(?:BT|バジリスクタイム)継続|継続(?:BT|バジリスクタイム)|追想ボーナス|バジリスクチャンス/.test(name);
   let type;
   if(/破[幻幺幼]チャレンジ|破幻CZ|有利区間(?:開始|リセット|切断|移行|頭)|区間リセット/.test(s))type='origin';
   else if(/通常消化|通常時ゲーム|通常累計|通常時累計|通常G数/.test(s))type='normal';
   else if(/現在|只今|ただいま|今のBT間|現BT間|^BT間\d+G/.test(s))type='game';
+  else if(index!==null&&continuation)type='skip';
   else if(/天井(?:当選|到達|経由|BT|発動)|BT天井当り|天井後(?:ON|あり)/.test(s)&&!/なし|非天井|未到達|残り/.test(s))type='cap';
   else if(/チャンス[目日]|チヤンス目/.test(s))type='chance';
   else if(/開[眼限眠]|[CＣ][Z2Ｚ]|カイガン/.test(s)){
     type=/失敗|スルー|非当選|敗北|ハズレ|不成功|不発/.test(s)?'miss':/成功|当選|勝利|突破/.test(s)?'success':'cz';
-  }else if(/バジリスクタイム|BT(?:突入|初当|開始|当選|\d+G)|\d+GBT|^BT$/.test(s)){
+  }else if(initial||/バジリスクタイム|BT(?:突入|初当|開始|当選|\d+G)|\d+GBT|^BT$/.test(s)){
     type=g===1200?'capMaybe':'bt';
   }else if(g!==null||/破幻|天井|チャレンジ|直撃/.test(s))type='unknown';
   else return null;
   const compact=s.replace(/[^\wぁ-んァ-ヶ一-龠]/g,'');
-  return {type,g,qty:count===undefined?1:Number(count),explicit:count!==undefined,
-    text:text.trim(),confidence,time,compact,conflict:games.length>1};
+  return {type,g,index,initial,continuation,qty:count===undefined?1:Number(count),explicit:count!==undefined,
+    text:text.trim(),confidence,time,compact,conflict:games.length>1||(initial&&continuation)};
 }
 function family(type){
   if(['cz','success','miss'].includes(type))return 'cz';
@@ -1707,6 +1698,7 @@ function family(type){
   return type;
 }
 function match(a,b){
+  if(a.index!=null&&b.index!=null&&a.index!==b.index)return -6;
   if(a.compact===b.compact)return 7;
   if(a.g!==null&&b.g!==null&&a.g!==b.g)return -6;
   if(family(a.type)===family(b.type)){
@@ -1754,6 +1746,22 @@ function historyFrom(frames,reverseTime,reverseRows){
   }
   return all;
 }
+// 直前の1行だけで判定する。集計から除くBT継続なども含め、表示の絞り込み前に調べる。
+function latestSingleStatus(all){
+  const previous=all.filter(row=>row.index===1);
+  if(previous.length!==1)return null;
+  const r=previous[0];
+  if(r.conflict||r.confidence<55||r.type==='unknown')return null;
+  if(r.userEdited){
+    if(r.type==='skip')return null;
+    return ['bt','via','capMaybe','cap'].includes(r.type);
+  }
+  // 実機表は「初」の印で判別。開眼経由のG数空欄、天井候補も初当り。
+  if(r.kind)return r.kind==='I';
+  if(r.initial)return true;
+  if(r.continuation||['cz','miss','success','origin','chance'].includes(r.type))return false;
+  return null;
+}
 function tally(all){
   const origin=all.findIndex(x=>x.type==='origin');
   const active=all.slice(0,origin<0?all.length:origin).filter(r=>r.type!=='skip');
@@ -1769,7 +1777,7 @@ function tally(all){
   const game=active.find(x=>x.type==='game')?.g??null;
   const normal=active.find(x=>x.type==='normal')?.g??null;
   const total=btRows.length&&btRows.every(x=>x.g!==null)&&game!==null?btRows.reduce((n,r)=>n+r.g,game):null;
-  return {origin,unresolved,cz:sum('miss'),ch:sum('chance'),cap:hasCap?'on':origin>=0?'off':'',
+  return {origin,unresolved,afterSingle:latestSingleStatus(all),cz:sum('miss'),ch:sum('chance'),cap:hasCap?'on':origin>=0?'off':'',
     game,normal,total,btRows:btRows.length,ambiguousCZ:active.filter(x=>x.type==='cz').length};
 }
 
@@ -1869,6 +1877,7 @@ function showSummary(){
   if(v('task').hidden||v('task').dataset.state!=='done')return;
   v('note').textContent=rowsRead.length?
     (val('cz')===''?'履歴 '+rowsRead.length+'件':'開眼スルー '+val('cz')+'回')+
+    (totals.afterSingle===true?' ・ 駆け抜け後0スルー':'')+
     (v('line').textContent==='—'?'':' ・ 破幻ライン '+v('line').textContent)+'　集計を確認してください。':
     '履歴が見つかりません。読み取り範囲を調整してください。';
 }
@@ -2279,6 +2288,12 @@ function showMethod(){
 }
 function recount(){
   totals=tally(rowsRead);
+  const single=totals.afterSingle;
+  v('lastBT').hidden=!rowsRead.length;
+  v('lastBT').classList.toggle('active',single===true);
+  v('singleState').textContent=single===null?'未判定':single?'オン':'オフ';
+  v('singleReason').textContent=single===null?'1回前の履歴を判別できないため、現在の設定を維持します。':
+    single?'1回前が初バジリスクタイムです。':'1回前が初バジリスクタイム以外です。';
   if(boardList.length){
     const part=rowsRead.slice(0,totals.origin<0?rowsRead.length:totals.origin);
     const {total,ledger,missing}=boardTotal(rowsRead);
@@ -2335,12 +2350,22 @@ function update(){
   apply.disabled=true;v('cut').textContent=v('line').textContent='—';
   function stop(text){v('detail').textContent=text;showSummary();return null}
   if(!ready)return stop('');
-  if(mode!=='normal')return stop('設定変更後は短縮対象外です。下の計算条件を「設定変更後以外」にすると反映できます。');
   if(!params||!$('error').hidden)return stop('下の計算条件の入力を確認してください。');
+  const known=typeof totals.afterSingle==='boolean';
+  const data={...params,afterSingle:totals.afterSingle??params.afterSingle};
+  if(mode==='morning'){
+    if(!known)return stop('設定変更後は短縮対象外です。1回前の履歴を判別できると、駆け抜け後0スルーを反映できます。');
+    v('heading').textContent='破幻ライン';
+    v('line').textContent=fmtG(data.line);
+    v('cut').textContent='なし';
+    v('detail').textContent='設定変更後は「駆け抜け後0スルー」のみ反映します。';
+    apply.disabled=!!run;
+    showSummary();
+    return {data,g:current};
+  }
   v('game').max=params.cap;
   if(['cz','game','ch'].some(k=>!v(k).validity.valid))return stop('各入力は0以上の整数です。回数は999回まで、現在のBT間は天井まで入力できます。');
-  if(!['cz','ch','cap','game'].some(k=>val(k)!==''))return stop('読み取れた値、または手入力した値があると試算できます。');
-  const data={...params};
+  if(!known&&!['cz','ch','cap','game'].some(k=>val(k)!==''))return stop('読み取れた値、または手入力した値があると試算できます。');
   const inherit=[];
   if(val('cap')!=='')data.afterCeiling=val('cap')==='on';else inherit.push('天井後'+(params.afterCeiling?'オン':'オフ'));
   if(val('cz')!=='')data.cz=Number(val('cz'));else inherit.push('開眼'+params.cz+'回');
@@ -2364,9 +2389,13 @@ function update(){
 v('apply').onclick=()=>{
   const result=update();
   if(!result||run)return;
-  restoreHistory(result.data);current=result.g;refresh();
+  settings[mode].afterSingle=result.data.afterSingle;
+  if(mode==='normal')restoreHistory(result.data);
+  current=result.g;refresh();
   expand(false);endMeter();
-  v('name').textContent='試算に反映済み　破幻ライン '+fmtG(params.line)+' ・ 現在のBT間 '+fmtG(current)+'　'+(totals.origin<0?'起点は未確認です。':'元の履歴は「履歴を開く」で確認できます。');
+  v('name').textContent='試算に反映済み　破幻ライン '+fmtG(params.line)+' ・ 現在のBT間 '+fmtG(current)+
+    (totals.afterSingle===null?'':' ・ 駆け抜け後0スルー '+(params.afterSingle?'オン':'オフ'))+
+    '　'+(totals.origin<0?'起点は未確認です。':'元の履歴は「履歴を開く」で確認できます。');
   document.querySelector('.result').scrollIntoView({block:'start'});
 };
 document.querySelector('.workspace').addEventListener('input',()=>{if(ready)update()});
