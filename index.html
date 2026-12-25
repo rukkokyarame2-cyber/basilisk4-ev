@@ -760,7 +760,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <label>BT天井<span class="box"><input id="cap" type="number" min="1" max="1200" step="1" value="1200" inputmode="numeric" required><span>G</span></span></label>
       <label>基準の破幻ライン<span class="box"><input id="line" type="number" min="0" max="1200" step="1" value="1100" inputmode="numeric" required><span>G</span></span></label>
     </div>
-    <section class="single" id="singleSection" aria-labelledby="singleTitle">
+    <section class="single" id="singleSection" data-normal-only aria-labelledby="singleTitle">
       <div class="event-row">
         <h3 id="singleTitle">駆け抜け後0スルー</h3>
         <div class="method-tabs ceiling-tabs" role="group" aria-labelledby="singleTitle" aria-describedby="singleNote">
@@ -778,8 +778,8 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <div class="event-row" id="ceilingRow">
         <div class="event-label">天井後<small>オンで −300G</small></div>
         <div class="method-tabs ceiling-tabs" role="group" aria-label="天井後の短縮">
-          <button data-ceiling="off" aria-pressed="true">オフ</button>
-          <button data-ceiling="on" aria-pressed="false">オン</button>
+          <button data-ceiling="off" aria-pressed="false">オフ</button>
+          <button data-ceiling="on" aria-pressed="true">オン</button>
         </div>
       </div>
       <div class="event-row">
@@ -897,7 +897,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <div><span>ライン前 <b id="beforeRate"></b></span><span>＋</span><span>天井到達 <b id="ceilingRate"></b></span></div>
     </div>
     <div class="cost-data"><span>初当りまで <b id="waitG"></b></span><span>平均投資 <b id="avgCost"></b></span><span>平均差枚 <b id="net"></b></span></div>
-    <div id="impact" hidden><span id="cutBreakdown"></span><span>開始前の短縮による差 <strong id="evDelta"></strong></span></div>
+    <div id="impact" hidden><span id="cutBreakdown"></span><span>短縮なしとの差 <strong id="evDelta"></strong></span></div>
   </section>
 
   <section class="panel forecast" aria-labelledby="tableTitle">
@@ -931,19 +931,21 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
 <dialog id="guide" aria-labelledby="guide-title">
   <header><h2 id="guide-title">計算方法とデータ</h2><button aria-label="閉じる" id="closeGuide"><svg class="ic"><use href="#close"/></svg></button></header>
   <div class="guidebody">
+    <div data-normal-only>
     <h3>駆け抜け後0スルー</h3>
     <p>直前のBTが単発で終わり、その後まだCZやATに当選していない場合にオンにします。CZやATに当選したらオフに戻してください。破幻ライン短縮用の累計とは別に判定します。</p>
-    <p data-normal-only>設定変更後以外は、50Gからの初当りをオフで1/329、オンで1/300と仮定します。天井1,200G、着席後30Gの当選を除く場合の基準です。天井や除外G数を変えると初当りも変わります。</p>
-    <p data-normal-only>オフでは元の実戦分布を全区間で調整します。オンでは序盤の当たりやすさを上げ、その上乗せが50G進むごとに半減すると仮定しました。破幻区間の当選率、天井到達率、平均TY、投資と時間を再計算し、出率に固定の上乗せはしません。</p>
-    <p>設定変更後は従来どおり、初当り分布を維持して出率の補正分を平均差枚に加えます。どちらの状態でも天井当選しか残らない場合は、オンとオフで差はありません。</p>
+    <p>50Gからの初当りをオフで1/329、オンで1/300と仮定します。天井1,200G、着席後30Gの当選を除く場合の基準です。天井や除外G数を変えると初当りも変わります。</p>
+    <p>オンでは序盤の当たりやすさを上げ、その上乗せが50G進むごとに半減すると仮定しました。破幻区間の当選率、天井到達率、平均TY、投資と時間を再計算します。</p>
+    </div>
     <h3>打ち始める時点の破幻ライン</h3>
     <p>「設定変更後」はBT天井800G、基準ライン700Gが初期値です。破幻ラインの短縮は適用しません。</p>
     <div data-normal-only>
-    <p>「設定変更後以外」の初期値はBT天井1,200G、基準ライン1,100Gです。「天井後」をオンにすると基準から300Gを引きます。</p>
+    <p>「設定変更後以外」の初期値はBT天井1,200G、基準ライン1,100Gです。起動時は「天井後」がオンのため、基準から300Gを引いた800Gが破幻ラインです。</p>
+    <p>天井後は専用の推定分布を使います。駆け抜け後オフの初期条件で、0Gの出率98.0％、50Gの出率97.0％を目標に調整しました。実測の出率ではありません。31〜80Gの当選は均等に配分し、81G以降は平均初当りを保ちながら破幻区間の当選割合を調整しています。</p>
     <p>前回の破幻チャレンジ突入または有利区間の開始を起点に、開眼CZスルーとチャンス目の回数を数えます。「詳細設定」で1回あたりの短縮G数を変更できます。初期値は開眼CZスルー30G、チャンス目10Gです。破幻ラインの下限は0Gで、BT天井は変わりません。</p>
     <p>「G数から推定」では通常消化G ÷ 256 にチャンス目1回あたりの短縮G数を掛けてから、四捨五入します。実回数との合算はしません。「現在のBT間を使う」は押した時点のG数をコピーします。</p>
     <h3>初当りまでラインを固定</h3>
-    <p>すべての行で、開始前に入力した短縮だけを適用します。打ち始めた後のCZスルーやチャンス目による追加短縮は見込みません。「開始前の短縮による差」は天井後と入力済みの短縮をすべて外した場合との期待値差です。</p>
+    <p>すべての行で、開始前に入力した短縮だけを適用します。打ち始めた後のCZスルーやチャンス目による追加短縮は見込みません。「短縮なしとの差」は天井後をオフにして入力済みの短縮をすべて外した場合との期待値差です。天井後の初当り分布の違いも含みます。</p>
     </div>
     <h3>どの当選を数えるか</h3>
     <p>「現在のBT間」は消化済みのG数です。初期設定では、前兆中を避けて座る想定で着席後30G以内の当選を集計から除きます。その間の投資と時間は含めます。天井当選は常に残します。</p>
@@ -951,7 +953,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
     <p>通常TYの割合はライン前当選率と天井到達率の合計です。ライン到達後に打ち始めた場合は、天井到達率がそのまま通常TYの割合になります。平均TYは通常TYと破幻TYをそれぞれの割合で加重平均した値です。</p>
     <div class="calculation" id="example"></div>
     <h3>初当りのデータ（12/21〜24）</h3>
-    <p><a href="https://note.com/g1slotapple/n/n1576e5dbc1df" target="_blank" rel="noopener noreferrer">たらればさんのバジリスクⅣ実戦集計</a>を参照しています。設定変更後は3,619件、設定変更後以外は2連以上後の33,218件が基準です。天井後はライン短縮で反映します。</p>
+    <p><a href="https://note.com/g1slotapple/n/n1576e5dbc1df" target="_blank" rel="noopener noreferrer">たらればさんのバジリスクⅣ実戦集計</a>を参照しています。設定変更後は3,619件、設定変更後以外は2連以上後の33,218件が基準です。</p>
     <p>期待値は入力したTYと破幻ラインから計算するため、複数のラインを含む実戦平均とは異なります。設定変更後以外の0〜31Gは、参考表の最初の行が32Gなので推定値です。</p>
     <h3>区間の補間と天井</h3>
     <p>50Gごとの当選件数と、着席後30Gの当選を除いた残り件数から1Gごとの件数を推定し、参考表の平均残りG数に合うように配分します。設定変更後以外はその後に初当りを調整します。表の件数は調整前の元データから推定した対象件数で、オンのときも2連以上後の集計を表示します。</p>
@@ -961,7 +963,7 @@ dialog header{padding:14px 20px;border-bottom:1px solid var(--hair);position:sti
       <li>平均投資は（初当りまでの平均残りG数 ＋ BT後の確認G数）× 50 ÷ コイン持ちです。</li>
       <li>TYはBT終了時の獲得枚数です。BT後の確認では獲得分を先に使い、不足分は残りの持ちメダル、現金の順に使います。確認中の引き戻しによる追加獲得は見込みません。</li>
       <li>当選Gごとに持ちメダルを先に使い、不足分を現金で借りると仮定します。持ちメダルと獲得TYは交換単価、現金投資分は貸出単価で円換算します。再プレイ手数料は使用した持ちメダルの交換額に対する上乗せです。</li>
-      <li>期待値は獲得額から投資額と手数料を引いた値の平均です。設定変更後の駆け抜け後0スルーのみ、出率の補正分を交換単価で換算して加えます。交換や貸出の最小単位は考慮していません。</li>
+      <li>期待値は獲得額から投資額と手数料を引いた値の平均です。交換や貸出の最小単位は考慮していません。</li>
       <li>総G数は平均残りG数 ＋ 平均TY ÷ 純増3枚/G ＋ BT後の確認G数です。出率は（1 ＋ 平均差枚 ÷（総G数 × 3枚））× 100です。貸出・交換条件は出率に影響しません。</li>
       <li>消化時間は総G数 ÷ 消化速度。時給は丸める前の期待値 ÷ 消化時間（時間単位）です。閉店による取り切れずは含めません。</li>
     </ul>
@@ -1087,8 +1089,63 @@ function calibrateNormal(base,target,early){
 const normalOff=calibrateNormal(DISTRIBUTIONS.normal,NORMAL_START.off,false);
 const normalOn=calibrateNormal(normalOff,NORMAL_START.on,true);
 
+// 天井後専用の推定分布。目標出率は初期条件の較正だけに使い、
+// 入力変更時には同じ分布から全行の確率・TY・投資を再計算する。
+function calibrateAfterCeiling(base){
+  const {cap,line:baseLine,baseTY,highTY}=MODES.normal;
+  const {base:coinBase,followG,skipG}=DEFAULTS;
+  const {line}=shorten(baseLine,{...SHORTENING,afterCeiling:true});
+  const {g,off:wait}=NORMAL_START, cut=g+skipG;
+  const mass=base.mass.slice(),survival=base.survival.slice();
+  const n=survival[cut],burn=50/coinBase;
+  // 出率の式を平均TYについて解く。50G開始の平均残り329Gを維持する。
+  function requiredTY(rate,games){
+    const loss=3*(1-rate);
+    return (burn-loss)*(games+followG)/(1+loss/GAIN);
+  }
+  const targetTY=requiredTY(.97,wait);
+  const targetP=(targetTY-baseTY)/(highTY-baseTY);
+  const highP=(survival[line-1]-survival[cap-1])/n;
+
+  // 81G以降の各当選を元の件数で重み付け。破幻当選の指標から
+  // 当選Gとの相関分を引き、総件数と平均当選Gを保ったまま割合を調整。
+  // 天井ちょうどと超過分は同じ倍率で、いずれも通常TY。
+  const end=cap+base.delay*survival[cap]/survival[cap-1];
+  const offset=t=>(t===cap?end:t)-(g+wait);
+  const inZone=t=>t>=line&&t<cap;
+  let covariance=0,variance=0;
+  for(let t=cut+1;t<=cap;t++){
+    const w=(t===cap?survival[cap-1]:mass[t])/n;
+    variance+=offset(t)**2*w;
+    if(inZone(t))covariance+=offset(t)*w;
+  }
+  const slope=covariance/variance;
+  const change=(targetP-highP)/(highP*(1-highP)-covariance*slope);
+
+  // 0G開始では31〜80Gの当選を均等配分と仮定。81G以降との
+  // 混合比を求め、5G刻みや任意の開始Gでも同じ分布を使う。
+  const early=baseTY-requiredTY(.98,(skipG+1+cut)/2);
+  const late=targetTY-requiredTY(.98,g+wait);
+  const lateShare=early/(early-late);
+  if(!(lateShare>0&&lateShare<1))throw Error('天井後の初当り比率が範囲外');
+  mass.fill(survival[skipG]*(1-lateShare)/g,skipG+1,cut+1);
+  const scale=survival[skipG]*lateShare/n;
+  for(let t=cut+1;t<=cap;t++){
+    const factor=scale*(1+change*(Number(inZone(t))-highP-slope*offset(t)));
+    if(!(factor>0))throw Error('天井後の当選分布が範囲外');
+    mass[t]*=factor;
+    if(t===cap)survival[cap]*=factor;
+  }
+  for(let t=cap;t>0;t--)survival[t-1]=survival[t]+mass[t];
+  return {mass,survival,delay:base.delay};
+}
+const ceilingOffSingle=calibrateAfterCeiling(normalOff);
+const ceilingOnSingle=calibrateNormal(ceilingOffSingle,NORMAL_START.on,true);
+
 function forecast(mode, p, g){
-  const d=mode==='normal'?(p.afterSingle?normalOn:normalOff):DISTRIBUTIONS[mode];
+  const d=mode==='morning'?DISTRIBUTIONS.morning:
+    p.afterCeiling?(p.afterSingle?ceilingOnSingle:ceilingOffSingle):
+    (p.afterSingle?normalOn:normalOff);
   return forecastFrom(mode,p,g,d);
 }
 
@@ -1122,17 +1179,13 @@ function forecastFrom(mode, p, g, d){
   const fromTY=baseP*Math.min(followCost,p.baseTY)+highP*Math.min(followCost,p.highTY);
   const invested=games*burn+followCost, cash=spendCash/n, replay=Math.max(0,invested-fromTY-cash);
   const totalG=games+ty/GAIN+followG;
-  // 設定変更後以外では初当り分布で駆け抜けを反映するため、出率を加算しない。
-  const boostPt=mode==='morning' && p.afterSingle && cutoff+1<p.cap ? 3 : 0;
-  const boostCoins=3*totalG*boostPt/100;
-  const boostYen=boostCoins*1000/p.exchange;
-  const diff=ty-invested+boostCoins;
-  const value=(ty-fromTY-replay*(1+p.fee/100))*1000/p.exchange-cash*1000/p.lend+boostYen;
+  const diff=ty-invested;
+  const value=(ty-fromTY-replay*(1+p.fee/100))*1000/p.exchange-cash*1000/p.lend;
   const minutes=totalG*60/p.speed;
   const payout=100*(1+diff/(3*totalG));
   // 件数は推定した重みではなく、調整前の参考集計を表示する。
   return {g, n:Math.round(DISTRIBUTIONS[mode].survival[cutoff]), games, beforeP, ceilingP, baseP, highP, ty, invested, followCost, fromTY, cash, replay, diff, value,
-    boostPt, boostCoins, boostYen, payout, minutes, hourly:value*60/minutes};
+    payout, minutes, hourly:value*60/minutes};
 }
 
 function calculateRows(mode,p,step){
@@ -1161,7 +1214,7 @@ inputNames.skipG='着席後の当選除外';
 inputNames.czPer='開眼CZスルー1回の短縮G数';
 inputNames.chPer='チャンス目1回の短縮G数';
 let mode='normal', step=50, current=0, params, rows=[], selected=null, extraRow=null;
-let afterCeiling=false, view='value';
+let afterCeiling=true, view='value';
 let settings={}, method='count';
 function showSingle(){
   const {afterSingle}=settings[mode];
@@ -1169,7 +1222,6 @@ function showSingle(){
 }
 function singleDifference(r){
   if(!params.afterSingle)return 0;
-  if(mode==='morning')return r.boostYen;
   return r.value-forecast(mode,{...params,afterSingle:false},r.g).value;
 }
 function showSingleResult(r){
@@ -1202,7 +1254,7 @@ function init(){
   settings={};
   for(const [name,m] of Object.entries(MODES)) settings[name]={cap:m.cap,line:m.line,baseTY:m.baseTY,highTY:m.highTY,...SHORTENING,afterSingle:false};
   $('gain').textContent=GAIN+'枚/G 固定';
-  Object.assign(settings.normal,CUT_RATES);
+  Object.assign(settings.normal,CUT_RATES,{afterCeiling:true});
   for(const [key,value] of Object.entries(DEFAULTS)) $(key).value=value;
   step=50;
   view='value';
@@ -1246,7 +1298,7 @@ function readInputs(){
     p[key]=el.valueAsNumber;
   }
   $('error').hidden=true;
-  return {...p,...shorten(p.line,p),afterSingle:settings[mode].afterSingle};
+  return {...p,...shorten(p.line,p),afterSingle:normal&&settings[mode].afterSingle};
 }
 function showShortening(p){
   const estimated=p.method==='estimate';
@@ -1292,7 +1344,7 @@ function refresh(){
   const skip=p.skipG?'着席後'+p.skipG+'G以内の当選を除外（天井を除く）':'着席直後の当選も含む';
   $('caution').textContent='12/24集計。'+skip+'。純増'+GAIN+'枚/G固定。'+
     (p.followG?'BT後の確認'+p.followG+'Gを含む。':'BT終了時にやめる想定。')+
-    (mode==='normal'?' 0〜31Gは推定値です。':'');
+    (p.afterCeiling?' 天井後は出率の目標に合わせた推定値です。':mode==='normal'?' 0〜31Gは推定値です。':'');
   Object.assign(settings[mode],{cap:p.cap,line:p.baseLine,baseTY:p.baseTY,highTY:p.highTY,cz:p.cz,ch:p.ch,normalG:p.normalG,method:p.method,afterCeiling:p.afterCeiling,czPer:p.czPer,chPer:p.chPer});
   current=Math.min(current,p.cap);
   markRates();
@@ -1399,7 +1451,7 @@ function setGame(value,scroll=false,typing=false){
   $('avgCost').textContent=one(r.invested)+'枚';
   $('net').textContent=(r.diff>=0.05?'+':'')+one(r.diff)+'枚';
   if(params.totalCut){
-    const original=forecast(mode,{...params,line:params.baseLine},current);
+    const original=forecast(mode,{...params,afterCeiling:false,line:params.baseLine},current);
     const delta=r.value-original.value;
     $('evDelta').textContent=signed(delta)+'円';
     $('evDelta').className=color(Math.round(delta));
@@ -1446,7 +1498,7 @@ function example(){
     ['うちBT獲得分から使用',one(r.fromTY)+'枚'],
     ['うち持ちメダル / 現金分',one(r.replay)+'枚 / '+one(r.cash)+'枚'],
     ...(params.afterSingle?[
-      ['駆け抜け後0スルー',r.ceilingP===1?'天井当選のみ・補正なし':mode==='normal'?'初当り分布を変更':'出率補正あり'],
+      ['駆け抜け後0スルー',r.ceilingP===1?'天井当選のみ・補正なし':'初当り分布を変更'],
       ['オフとの期待値差',signed(singleDifference(r))+'円']
     ]:[]),
     ['平均差枚',one(r.diff)+'枚'],
@@ -1473,7 +1525,8 @@ function download(){
     p.baseLine,p.cz,p.czCut,p.method==='estimate'?'通常消化Gから推定':'実回数',p.method==='estimate'?p.normalG:'',p.chanceCount,p.chanceCut,p.appliedCut,
     p.afterCeiling?'オン':'オフ',p.ceilingCut,'なし',(100*r.beforeP).toFixed(3),(100*r.ceilingP).toFixed(3),(100*r.baseP).toFixed(3),
     mode==='normal'?p.czPer:'',mode==='normal'?p.chPer:'',
-    p.afterSingle?'オン':'オフ',r.boostPt,r.boostCoins.toFixed(2),Math.round(r.boostYen),
+    // 旧CSVと列を揃えるため、廃止した固定加算の3列はゼロを出力。
+    p.afterSingle?'オン':'オフ',0,'0.00',0,
     MODES[mode].sample,p.skipG,'12/21〜12/24',p.followG,r.followCost.toFixed(2),r.fromTY.toFixed(2),
     mode==='normal'?(p.afterSingle?NORMAL_START.on:NORMAL_START.off):'',Math.round(singleDifference(r))
   ]));
@@ -1490,6 +1543,7 @@ function adapt(){
 }
 selectAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 selectAll('[data-single]').forEach(b=>b.addEventListener('click',()=>{
+  if(mode!=='normal')return;
   settings[mode].afterSingle=b.dataset.single==='on';
   refresh();
 }));
@@ -2049,7 +2103,7 @@ function showSummary(){
   if(v('task').hidden||v('task').dataset.state!=='done')return;
   v('note').textContent=rowsRead.length?
     (val('cz')===''?'履歴 '+rowsRead.length+'件':'開眼スルー '+val('cz')+'回')+
-    (totals.afterSingle===true?' ・ 駆け抜け後0スルー':'')+
+    (mode==='normal'&&totals.afterSingle===true?' ・ 駆け抜け後0スルー':'')+
     (v('line').textContent==='—'?'':' ・ 破幻ライン '+v('line').textContent)+'　集計を確認してください。':
     '履歴が見つかりません。読み取り範囲を調整してください。';
 }
@@ -2462,7 +2516,6 @@ function showMethod(){
 function recount(){
   totals=tally(rowsRead);
   const single=totals.afterSingle;
-  v('lastBT').hidden=!rowsRead.length;
   v('lastBT').classList.toggle('active',single===true);
   v('singleState').textContent=single===null?'未判定':single?'オン':'オフ';
   v('singleReason').textContent=single===null?'1回前の履歴を判別できないため、現在の設定を維持します。':
@@ -2520,22 +2573,19 @@ v('total').onclick=()=>{
 for(const k of ['cz','game','ch','cap'])v(k).addEventListener('input',()=>{manual.add(k);update()});
 function update(){
   const apply=v('apply');
+  v('lastBT').hidden=mode!=='normal'||!rowsRead.length;
   apply.disabled=true;v('cut').textContent=v('line').textContent='—';
   function stop(text){v('detail').textContent=text;showSummary();return null}
   if(!ready)return stop('');
   if(!params||!$('error').hidden)return stop('下の計算条件の入力を確認してください。');
+  if(mode==='morning'){
+    v('heading').textContent='破幻ライン';
+    v('line').textContent=fmtG(params.line);
+    v('cut').textContent='なし';
+    return stop('設定変更後は履歴による補正がありません。履歴を反映するには「設定変更後以外」を選んでください。');
+  }
   const known=typeof totals.afterSingle==='boolean';
   const data={...params,afterSingle:totals.afterSingle??params.afterSingle};
-  if(mode==='morning'){
-    if(!known)return stop('設定変更後は短縮対象外です。1回前の履歴を判別できると、駆け抜け後0スルーを反映できます。');
-    v('heading').textContent='破幻ライン';
-    v('line').textContent=fmtG(data.line);
-    v('cut').textContent='なし';
-    v('detail').textContent='設定変更後は「駆け抜け後0スルー」のみ反映します。';
-    apply.disabled=!!run;
-    showSummary();
-    return {data,g:current};
-  }
   v('game').max=params.cap;
   if(['cz','game','ch'].some(k=>!v(k).validity.valid))return stop('各入力は0以上の整数です。回数は999回まで、現在のBT間は天井まで入力できます。');
   if(!known&&!['cz','ch','cap','game'].some(k=>val(k)!==''))return stop('読み取れた値、または手入力した値があると試算できます。');
@@ -2563,7 +2613,7 @@ v('apply').onclick=()=>{
   const result=update();
   if(!result||run)return;
   settings[mode].afterSingle=result.data.afterSingle;
-  if(mode==='normal')restoreHistory(result.data);
+  restoreHistory(result.data);
   current=result.g;refresh();
   expand(false);endMeter();
   v('name').textContent='試算に反映済み　破幻ライン '+fmtG(params.line)+' ・ 現在のBT間 '+fmtG(current)+
